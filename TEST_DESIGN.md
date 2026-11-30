@@ -1,56 +1,73 @@
-# Proposed real-robot test
+# Plan: test LoH on the real arm
 
-This design is a proposal. It is not agreed with the BRL. Update the ethics record of the project before E1, the first time that the model moves the arm.
+This is the plan of the project. It is not yet agreed with the BRL. The ethics record of the project must be updated before E0, the first recorded experiment.
 
 ## Question
 
-A frozen world model reads the direction of its actions from the camera view. If the camera moves, the same command moves the arm in a different direction in the model's view, so the planner goes the wrong way. The project calls this map from commands to applied actions the "hand". The "Library of Hands" (LoH) method of the project keeps the model frozen. It reads the hand from the robot's own moves and corrects the commands. Does LoH recover the success that a camera move removes on a real arm?
+A frozen world model infers the direction of its actions from the camera image. When the camera moves, the planner sends the arm the wrong way. Library of Hands (LoH, see [LOH.md](LOH.md)) keeps the model frozen, reads this error from the robot's own moves and corrects the commands. Does LoH recover the success that a camera move removes on a real arm?
 
-## Model
+## Decisions
 
-| Role | Model | Reason |
-|---|---|---|
-| Main | V-JEPA 2-AC (released checkpoint, no training) | The only model with published zero-shot results on a real Franka (reach 100%). It was trained on DROID: a Panda, ZED cameras and 7-value end-effector moves |
-| Backup | DINO-WM from JEPA-WMs (pretrained on DROID) | Use it if one V-JEPA 2-AC plan takes minutes on the 12 GB GPU. It had the strongest LoH result in simulation (RoboCasa) |
+| Item | Decision |
+|---|---|
+| Method under test | LoH, as in the paper, with its constants |
+| Model | V-JEPA 2-AC, official release (see [MODELS.md](MODELS.md)). Backup: DINO-WM, only if a plan is too slow |
+| Code path | The official vjepa2 planner (`WorldModel`, `cem`) is the frozen planner. LoH is a thin layer on it (LOH.md, "Code") |
+| Task | Reach to a goal image |
+| The change (the hand) | The ZED 2 tripod moves: position A, then B, then A again. Fallback: a turn of the x and y commands by 90 degrees in software |
+| Model input | The left image of the ZED 2 (1280 x 720), preprocessed as in MODELS.md. The wrist RealSense is not a model input |
+| Planner setting | The paper setting: 800 samples, 10 iterations, top 10, horizon 1, xyz clip ±0.05 m. If one plan takes more than 60 s, use 400 samples and record it |
+| Gripper | Not used. Reach needs no gripper command, so the "Disconnected" Hand does not block E0 to E2 |
 
-## The task: reach to a goal image
+## The task
 
-1. Record the goals first. Move the arm to a goal position, save the image from the active ZED and the end-effector pose, then move it back. Use a few goals for each camera, inside a safe box above the table.
-2. Each episode starts at a fixed home pose.
-3. Each step: the planner gets the current image (the left image of one ZED) and the goal image. CEM searches for an end-effector move (xyz only, rotation zero, each axis in [-0.05, 0.05] m). The arm makes the move.
-4. The episode ends at the goal or after a maximum number of steps. Set this maximum after the plan time is known (SETUP.md, stage 6).
-5. Success: the final end-effector position is within a distance of the recorded goal pose. Fix the distance (for example 5 cm) before the counted runs.
+1. **Goals.** Choose 5 goal positions inside a safe box above the table, 10–30 cm from the home pose. For each camera position, move the arm to each goal by code, save the ZED image and the end-effector pose, and move back.
+2. **Episode.** Start at the home pose. At each step, plan from the current image, the current state and the goal image. Send the xyz move to the arm. Stop at the goal or after 10 steps.
+3. **Success.** The end effector ends within 5 cm of the goal position (from the robot state).
 
-The camera move is the change: the software switches the active camera from ZED A to ZED B, then back to A. Nobody moves a tripod during a pass.
+Fix these three numbers (goals, steps, distance) in LOG.md before the counted runs. Change them only before a counted run, with the reason.
 
-Planner on the robot: horizon 1, as in the V-JEPA 2 paper (faster than the project setting of horizon 3). The paper uses 800 samples and 10 iterations. Reduce the samples if the plan is too slow, and record the setting.
+## Steps, in order
 
-## Experiments, in order
-
-| # | Experiment | Robot time | Rule to continue |
+| Step | What to do | Arm moves | Rule to continue |
 |---|---|---|---|
-| E0 | Sensor check, no planning. About 150 random small flat moves at each camera position. For each move, find the action that best explains the image change through the frozen model, and compare it with the commanded move | 1 half-day | The reading follows the commands at both cameras, and the turn between A and B is large (aim for 60 degrees or more) |
-| E1 | Headroom gate. Frozen planner, reach, about 10 episodes at camera A and 10 at camera B | 1 half-day | Camera B costs the frozen planner about 15 points or more. If not, turn the commands by 90 degrees in software (as in the main tests of the paper) |
-| E2 | Main test. Cameras A, B, A. Three planners: frozen, LoH, and calibrated (the true hand from the E0 moves at each camera, the upper bound) | 2–3 half-days | Report the result |
-| E3 | Stretch: pick-and-place (V-JEPA 2, Figure 10), and the video for the Presentation in Practice | 1–2 half-days | |
+| S6 | SETUP.md stage 6: load the model, pass the offline check on the example trajectory, time one plan from a ZED image | No | The offline check passes. The plan time is recorded |
+| L | The robot loop: state from libfranka, ZED image, plan, slow Cartesian move. Add a workspace box (limits on x, y, z; z above the table), a 5 cm limit for each step and a low speed. First a dry run: plan and print, no motion | Yes, after the dry run | Small commanded moves arrive where the state says, inside the box |
+| E0 | **Sensor check**, no planning. At A and at B: 150 random x and y moves of 3–5 cm, with an image before and after each move. Offline: read each move through the frozen predictor (LOH.md, "Sense") and fit the map from commands to readings | Yes (scripted) | Sensor R² of 0.5 or more at A and at B. The turn of the map is small at A and 60 degrees or more at B. If not, move the tripod and repeat |
+| E1 | **Headroom gate.** Frozen planner, 10 episodes at A and 10 at B, the same goals | Yes (model) | A works (aim: 7 of 10 or more). A is 15 points or more above B. If A fails, fix the set-up first (camera position, light, MODELS.md risks). If B does not cost success, use the software turn of 90 degrees at A as the hand |
+| E2 | **Main test.** Blocks A, B, A. In each block, each of the three planners runs 5 episodes on the same goals: frozen, LoH, true hand. The LoH object lives through all blocks, so its library persists | Yes (model) | Report all episodes |
+| E3 | Stretch: pick-and-place as in V-JEPA 2 Figure 10 (it needs the Hand connection), and the video | Yes (model) | |
 
-Metrics: reach success, the direction error of the first action, and the number of steps to the goal.
+True hand = the planner through the map that E0 measured at that camera position (the upper bound).
+
+Metrics for E1 and E2: reach success, the direction error of the first action, the number of steps to the goal, and the plan time.
 
 ## Camera positions
 
-- In simulation (RoboCasa), the turn of the V-JEPA 2-AC action frame follows the camera: turn ≈ −32 − 0.67 × camera yaw (degrees). A camera move inside the range that DROID used is a natural hand.
-- DROID cameras look from the sides and the front of the robot. From behind the robot, the reading fails (R² 0.03–0.36 in simulation). Do not put a camera there.
-- So put ZED A and ZED B far apart around the table (about 90–120 degrees of yaw), both inside the DROID range. E0 measures the real turn and confirms the positions.
+- Position A: a normal DROID view, from the front left or the front right of the robot. The current tripod position (front left) is the first candidate.
+- Position B: about 90–120 degrees around the table from A, and not behind the robot. In simulation, the action frame turned by about 0.85 degrees for each degree of camera yaw, and the reading failed behind the robot.
+- Mark the tripod feet of A and B with tape. Save a reference image at each position, and use it to put the tripod back.
+- E0 measures the real turn at each position. It decides the positions, not this text.
+
+## Time
+
+| Item | Estimate |
+|---|---|
+| One plan | 30–60 s on the laptop (not measured; the paper reports 16 s) |
+| One episode | 10 steps or fewer: about 5–10 min |
+| E0 | 1 half-day (about 20 min of moves at each position, then the offline analysis) |
+| E1 | 1 half-day (20 episodes) |
+| E2 | 2–3 half-days (45 episodes, 2 tripod moves) |
 
 ## Data
 
-- No training data. The models and LoH stay frozen.
-- Record: goal images and poses, the E0 random moves (the robot state gives the labels), and every episode (images, robot state, planned and applied actions, plan times).
+- No training. The model and LoH stay frozen.
+- Record for each move and each episode: the ZED left image, the wrist image (for the video only), the robot state, the planned and the applied action, the plan time, and the tripod position.
 
 ## Cautions
 
-- On DROID data, recognising a returning camera from one or two moves failed. Make "correction after the camera moves" the main claim, not "recall when the camera comes back".
-- One plan took 2–4.5 min in the project logs (horizon 3, other GPUs). Measure the plan time before you set the number of episodes.
+- The main claim is correction after the camera moves. Recall when the camera comes back is second: on DROID data, recognising a returning camera from one or two moves failed.
+- Do not tune LoH or the planner on E1 or E2 results.
 
 ## Outputs
 

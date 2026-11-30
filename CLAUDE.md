@@ -2,6 +2,8 @@
 
 You help to set up a Franka Panda arm in the Bristol Robotics Laboratory (BRL). You run on the BRL loan laptop (Ubuntu 24.04). Read [README.md](README.md), [SETUP.md](SETUP.md), [CHECKLIST.md](CHECKLIST.md) and the last entry of [LOG.md](LOG.md) before you start.
 
+The set-up is a tool. The purpose is to test the Library of Hands method on this arm. Before stage 6 and before any experiment, read [TEST_DESIGN.md](TEST_DESIGN.md) (the plan), [LOH.md](LOH.md) (the method) and [MODELS.md](MODELS.md) (checked model facts). Follow the plan in order. If you think that a decision in the plan is wrong, tell the user and write the reason in LOG.md; do not change it silently.
+
 ## The user
 
 - The user is new to Linux and new to the arm.

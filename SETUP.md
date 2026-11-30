@@ -155,22 +155,14 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 
 **Model**
 
-- Code: `git clone https://github.com/facebookresearch/vjepa2.git` (the project used commit 204698b of 23 Mar 2026).
-- Weights: the released V-JEPA 2-AC checkpoint (`vjepa2-ac-vitg.pt`, 11.8 GB: ViT-g encoder and action-conditioned predictor). The repository README gives the download link and `torch.hub.load('facebookresearch/vjepa2', 'vjepa2_ac_vit_giant')`.
-- Planner: `notebooks/utils/mpc_utils.py` (function `cem`) in the vjepa2 repository.
+All model facts are in [MODELS.md](MODELS.md): the code commit, the weights, the load problem of the hub entry, the state and action format, the image preprocessing and the planner settings. Read it before this stage.
 
-**Model facts**
-
-| Item | Value |
-|---|---|
-| Encoder | ViT-g/16, about 1B parameters, frozen. 256 x 256 input gives 256 tokens of width 1408 |
-| Predictor | ViT, 24 layers, about 300M parameters, block-causal over time steps |
-| Action | 7 values: end-effector change (xyz, relative Euler xyz, gripper), in the robot base frame |
-| State | 7 values: end-effector pose, in the robot base frame |
-| Time step | 1 step = 1.0 s of DROID video |
-| Image | Centre crop at an aspect ratio of at most 1.35 (full height), resize to 256 x 256, ImageNet mean and std |
-| Planner (paper) | CEM, 800 samples, 10 iterations, horizon 1, xyz and gripper only (rotation zero), xyz in [-0.05, 0.05] m, L1 distance to the goal frame tokens |
-| Planner (project, RoboCasa) | 300 samples, 15 iterations, horizon 3 |
+```
+git clone https://github.com/facebookresearch/vjepa2.git ~/vjepa2
+git -C ~/vjepa2 checkout 204698b
+mkdir -p ~/vjepa2/ckpt
+curl -L -o ~/vjepa2/ckpt/vjepa2-ac-vitg.pt https://dl.fbaipublicfiles.com/vjepa2/vjepa2-ac-vitg.pt
+```
 
 **Memory budget** (laptop: 32 GB RAM, 12 GB GPU)
 
@@ -181,5 +173,6 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 **Test**
 
 1. Load the model in bf16 on the GPU. Note the GPU memory (`nvidia-smi`).
-2. Time one plan from one camera frame to one goal frame. The project logs give 2–4.5 min per plan at 300 samples, 15 iterations and horizon 3, on other GPUs. The 12 GB GPU can need smaller CEM batches.
-3. Record the time in LOG.md. This time sets the number of episodes in a session (see TEST_DESIGN.md).
+2. Offline check, no robot: run the planner on `notebooks/franka_example_traj.npz` (as in `energy_landscape_example.ipynb`). The CEM action must be near the recorded action. Record the angle and the size error.
+3. Time one plan from a real ZED left image to a second ZED image as the goal, at the paper setting (800 samples, 10 iterations, horizon 1). The paper reports 16 s on the authors' GPU. On this laptop, 30–60 s is an estimate, not a measurement.
+4. Record the time in LOG.md. This time sets the number of episodes in a session (see TEST_DESIGN.md).

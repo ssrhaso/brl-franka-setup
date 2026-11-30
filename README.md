@@ -1,6 +1,6 @@
 # BRL Franka set-up
 
-Set-up notes for a Franka Panda arm in the Bristol Robotics Laboratory (BRL). The goal is to run a frozen V-JEPA 2-AC world model as a planner on the real arm. This work is an extension of a final-year Digital Systems Project at UWE Bristol.
+Set-up notes for a Franka Panda arm in the Bristol Robotics Laboratory (BRL). The goal is to test the Library of Hands (LoH) method on a real arm: a frozen V-JEPA 2-AC world model plans, the camera moves, and LoH corrects the commands. This work is an extension of a final-year Digital Systems Project at UWE Bristol.
 
 This repository holds notes and small check scripts only. It holds no passwords and no research code.
 
@@ -12,7 +12,9 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [SETUP.md](SETUP.md) | The set-up in six stages, with the commands and the test for each stage |
 | [CHECKLIST.md](CHECKLIST.md) | Start, shut-down and emergency-stop steps for each session at the arm |
 | [LOG.md](LOG.md) | What happened in each session, and the next step |
-| [TEST_DESIGN.md](TEST_DESIGN.md) | The proposed real-robot test (not agreed with the BRL) |
+| [TEST_DESIGN.md](TEST_DESIGN.md) | The plan: decisions, the task and the steps S6, L, E0 to E3 with their rules |
+| [LOH.md](LOH.md) | The method under test (Library of Hands) and how it maps onto the robot |
+| [MODELS.md](MODELS.md) | Checked facts for V-JEPA 2-AC (main) and DINO-WM (backup) |
 | [libfranka_extras/](libfranka_extras/) | Two small test programs and the load patch for the libfranka 0.9.2 examples |
 | [scripts/check_setup.sh](scripts/check_setup.sh) | A read-only check of the network, the drivers and the software. It does not move the robot |
 
@@ -44,4 +46,4 @@ Each stage needs the stage before it. See [SETUP.md](SETUP.md).
 - Do not start a command that can move the arm unless the person at the arm has a hand on the stop button and the workspace is clear.
 - Ask a BRL technician to be present for the first motion.
 - Do not change the kernel or the NVIDIA driver on the loan laptop without the agreement of the BRL technician.
-- Update the ethics record of the project before the first test with the model on the arm.
+- Update the ethics record of the project before E0, the first recorded experiment (TEST_DESIGN.md).
