@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Read-only check of the set-up. It does not move the robot and it changes nothing.
-# Use: bash scripts/check_setup.sh [robot IP]   (default 172.16.0.2)
+# Use: bash scripts/check_setup.sh [robot IP]   (default 172.16.0.3)
 
-ROBOT_IP="${1:-172.16.0.2}"
+ROBOT_IP="${1:-172.16.0.3}"
 LIBFRANKA_DIR="${LIBFRANKA_DIR:-$HOME/franka/libfranka}"
 
 section() { printf '\n== %s ==\n' "$1"; }

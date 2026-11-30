@@ -35,7 +35,9 @@ nmcli con up "Franka Connection"
 ping -c 3 172.16.0.2
 ```
 
-Pass: three replies. Then open Firefox at `https://172.16.0.2`, accept the certificate warning, and log in to Desk.
+Pass: three replies. Then open Desk in **Chrome** (`google-chrome https://<robot IP>`), click Advanced, then Proceed, and log in.
+
+The BRL robot is at **172.16.0.3**, not 172.16.0.2 (found on 30 Nov 2026). Firefox does not open Desk: the robot certificate is revoked (`SEC_ERROR_REVOKED_CERTIFICATE`), and Firefox gives no way past it.
 
 If there is no reply: check that the control box is on, check the port, and send `ip -brief addr`.
 
@@ -95,7 +97,9 @@ Pass: the robot state prints (joint positions `q`, and others) and the program e
 
 Ask a BRL technician to be present. The person at the arm keeps a hand on the stop button.
 
-1. `communication_test` (sends zero-torque commands for about 10 s; the arm holds its position). Release the user stop first (blue lights).
+1. `communication_test`. **It moves the arm first**: it goes to a fixed start pose at half speed (from the 30 Nov pose: joint 2 about 50 degrees, joints 1, 3 and 4 about 15 to 25 degrees, joint 7 can turn up to about 190 degrees). Then it sends zero-torque commands for 10 s. Release the user stop first (blue lights).
+
+   The wrist carries a RealSense camera and mount (about 0.5 kg more than the Hand). Without the load fix (`libfranka_extras/examples_load_and_build.patch`), the arm sags in the zero-torque part and stops with `tau_J_range_violation`. Apply the patch first. For a smaller test, use `hold_test` (no start-pose move, see `libfranka_extras/`).
 
 ```
 ~/franka/libfranka/build/examples/communication_test 172.16.0.2

@@ -13,15 +13,16 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [CHECKLIST.md](CHECKLIST.md) | Start, shut-down and emergency-stop steps for each session at the arm |
 | [LOG.md](LOG.md) | What happened in each session, and the next step |
 | [TEST_DESIGN.md](TEST_DESIGN.md) | The proposed real-robot test (not agreed with the BRL) |
+| [libfranka_extras/](libfranka_extras/) | Two small test programs and the load patch for the libfranka 0.9.2 examples |
 | [scripts/check_setup.sh](scripts/check_setup.sh) | A read-only check of the network, the drivers and the software. It does not move the robot |
 
 ## Hardware
 
 | Part | Details |
 |---|---|
-| Arm | Franka Emika Panda, labelled "FARSCOPE FRANKA 2", with the Franka Hand. A wrist camera is on a gooseneck mount |
+| Arm | Franka Emika Panda, labelled "FARSCOPE FRANKA 2", with the Franka Hand. A wrist camera (Intel RealSense) is on a mount. Hand, camera and mount: about 0.5 kg more than the Hand alone |
 | Control box | The black box on the shelf under the robot table. The thick arm cable connects to its left end (silver round plug) |
-| Cameras | Two Stereolabs ZED cameras on tripods (the camera type of DROID). The wrist camera model is not confirmed |
+| Cameras | One Stereolabs ZED 2 stereo camera on a tripod (the camera type of DROID). Wrist camera: Intel RealSense D435i |
 | Laptop | BRL loan laptop: Ubuntu 24.04.3, Intel Core Ultra 9, 32 GB RAM, NVIDIA RTX 5070 Ti laptop GPU (12 GB, Blackwell). On loan until early January 2027 at least |
 | Scene | Small blocks and one small heavy metal block on the table |
 
@@ -29,11 +30,11 @@ This repository holds notes and small check scripts only. It holds no passwords 
 
 | # | Stage | Status (30 Nov 2026) |
 |---|---|---|
-| 1 | Network to the control box, Desk in the browser | Cable moved to the control box. Ping not yet confirmed |
-| 2 | libfranka 0.9.x, read-only test (`echo_robot_state`) | Not started |
-| 3 | First motion (`communication_test`, one small move) | Not started |
-| 4 | Real-time kernel decision | Not started |
-| 5 | ZED cameras | Not started |
+| 1 | Network to the control box, Desk in the browser | Pass. Robot at 172.16.0.3. Use Chrome for Desk |
+| 2 | libfranka 0.9.x, read-only test (`echo_robot_state`) | Pass. libfranka 0.9.2, system 4.2.1 |
+| 3 | First motion (`communication_test`, one small move) | Pass with a 0.5 kg load fix in code (`hold_test`, `tiny_wrist_test`) |
+| 4 | Real-time kernel decision | Keep the normal kernel for now (success rate 0.985) |
+| 5 | ZED cameras | One ZED 2 and the wrist RealSense D435i work on USB 3. ZED SDK 5.6 installing |
 | 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Not started |
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).

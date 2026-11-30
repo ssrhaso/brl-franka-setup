@@ -18,7 +18,7 @@ Do not use the emergency stop to switch off the robot.
 3. Connect the laptop Ethernet port to the network port of the **control box**. Do not use the port on the arm base.
 4. On the laptop, turn on the wired network profile "Franka Connection". Wi-Fi can stay on for the internet.
 5. Test the link: `ping -c 3 <robot IP>`.
-6. Open Firefox at `https://<robot IP>`. Accept the certificate warning (Advanced, then Accept the Risk and Continue). Log in to Desk.
+6. Open Desk in Chrome: `google-chrome https://172.16.0.3`. Click Advanced, then Proceed. Log in. (Firefox refuses the revoked robot certificate.)
 7. If Desk shows an error, confirm it.
 8. Unlock the joints (padlock icon in Desk).
 9. Activate FCI in Desk (system 4.2 and later: in the menu at the top right; check).

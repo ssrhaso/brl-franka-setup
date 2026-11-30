@@ -1,0 +1,28 @@
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index 5e281f89..5585d4df 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -39,6 +39,8 @@ set(EXAMPLES
+   motion_with_control
+   print_joint_poses
+   vacuum_object
++  tiny_wrist_test
++  hold_test
+ )
+ 
+ foreach(example ${EXAMPLES})
+diff --git a/examples/examples_common.cpp b/examples/examples_common.cpp
+index 92e3b6ff..5be6fcdf 100644
+--- a/examples/examples_common.cpp
++++ b/examples/examples_common.cpp
+@@ -17,6 +17,10 @@ void setDefaultBehavior(franka::Robot& robot) {
+       {{10.0, 10.0, 10.0, 10.0, 10.0, 10.0}}, {{10.0, 10.0, 10.0, 10.0, 10.0, 10.0}});
+   robot.setJointImpedance({{3000, 3000, 3000, 2500, 2500, 2000, 2000}});
+   robot.setCartesianImpedance({{3000, 3000, 3000, 300, 300, 300}});
++  // BRL Panda: extra load on the wrist (RealSense camera, mount, cable), measured
++  // 30 Nov 2026 as about 0.5 kg beyond the Franka Hand set in Desk. Centre of mass is
++  // an estimate (near the flange, in the flange frame).
++  robot.setLoad(0.5, {{0.0, 0.0, 0.05}}, {{0.001, 0.0, 0.0, 0.0, 0.001, 0.0, 0.0, 0.0, 0.001}});
+ }
+ 
+ MotionGenerator::MotionGenerator(double speed_factor, const std::array<double, 7> q_goal)
