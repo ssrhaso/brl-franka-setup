@@ -22,7 +22,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | Arm | Franka Emika Panda, labelled "FARSCOPE FRANKA 2", with the Franka Hand. A wrist camera is on a gooseneck mount |
 | Control box | The black box on the shelf under the robot table. The thick arm cable connects to its left end (silver round plug) |
 | Cameras | Two Stereolabs ZED cameras on tripods (the camera type of DROID). The wrist camera model is not confirmed |
-| Laptop | BRL loan laptop: Ubuntu 24.04.3, NVIDIA RTX 5070 Ti laptop GPU (12 GB, Blackwell). On loan until early January 2027 at least |
+| Laptop | BRL loan laptop: Ubuntu 24.04.3, Intel Core Ultra 9, 32 GB RAM, NVIDIA RTX 5070 Ti laptop GPU (12 GB, Blackwell). On loan until early January 2027 at least |
 | Scene | Small blocks and one small heavy metal block on the table |
 
 ## Stages

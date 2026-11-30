@@ -168,6 +168,12 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available(), tor
 | Planner (paper) | CEM, 800 samples, 10 iterations, horizon 1, xyz and gripper only (rotation zero), xyz in [-0.05, 0.05] m, L1 distance to the goal frame tokens |
 | Planner (project, RoboCasa) | 300 samples, 15 iterations, horizon 3 |
 
+**Memory budget** (laptop: 32 GB RAM, 12 GB GPU)
+
+- Load the 11.8 GB checkpoint to the CPU with `torch.load(..., map_location="cpu", mmap=True)`, then move the weights to the GPU in bf16. 32 GB of RAM is enough for this.
+- In bf16 the weights need about 2.6 GB of GPU memory (encoder about 1B, predictor about 300M parameters). This leaves about 9 GB for the CEM rollouts.
+- Split the CEM samples into chunks (for example 50–100 samples for each predictor call) if the GPU runs out of memory.
+
 **Test**
 
 1. Load the model in bf16 on the GPU. Note the GPU memory (`nvidia-smi`).
