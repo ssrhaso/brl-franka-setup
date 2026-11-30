@@ -76,7 +76,7 @@ Add one entry for each session: date, what was done, results, next step. Newest 
 
 - `small_step_test`: the hand moves a few cm in x, y or z and back (Cartesian pose control). 3 cm up and back: pass.
 - `guarded_move`: a straight-line move that stays at the end, with an optional force guard (stops at a 6 N change).
-- First pick: gripper open above a block, move down, close, `guarded_move` 10 cm up with the block held, 9.5 cm down, open. Pass. The full `pick_test.py` sequence (with the guarded descent) is written, but one complete run is not yet confirmed.
+- First pick: gripper open above a block, move down, close, `guarded_move` 10 cm up with the block held, 9.5 cm down, open. Pass. The full `pick_test.py` sequence (guarded descent to the table, 1 cm up, close, 10 cm lift, put back, release) then ran to the end: "The pick worked."
 
 ### Stage 6: model on the GPU (first results, no arm motion)
 
@@ -102,7 +102,6 @@ Add one entry for each session: date, what was done, results, next step. Newest 
 **Next step:** time the project planner setting (300 samples, 15 steps, horizon 3). Then write the loop code (ZED image, model, planner, arm, gripper) and run it first without motion (print the actions only).
 
 **Open items before the model drives the arm:**
-- One complete run of `pick_test.py` (the guarded descent) is not yet confirmed.
 - Python control of the arm: choose panda-py or franky for libfranka 0.9.2, or call the `guarded_move` program from Python (as `pick_test.py` does).
 - The state for the model (7 values: end-effector pose and gripper) must come from the real tool point. Desk has a Franka Hand tool frame; the Robotiq fingertips are about 6 cm lower.
 - Ask the BRL technician to set the Robotiq gripper and the camera as the end-effector in Desk (mass and tool frame). Then remove the 0.5 kg `setLoad` from the code.
