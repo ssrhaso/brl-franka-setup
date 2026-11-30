@@ -61,13 +61,30 @@ Add one entry for each session: date, what was done, results, next step. Newest 
 
 - There is **one ZED 2** (one stereo camera with two lenses, `2b03:f780`), not two. It is on a USB 3 port (5 Gbit/s), `/dev/video4`. Side-by-side stereo image, 2560 x 720. The tripod now views the arm, the gripper and the table from the front left. The laptop is off the robot table.
 - The wrist camera is an **Intel RealSense D435i** (`8086:0b3a`), on USB 3. Colour stream: `/dev/video10` (YUYV, 1280 x 720). It sees the table and one gripper finger. The metal table gives strong glare under the ceiling lights.
-- ZED SDK 5.6 (Ubuntu 24, CUDA 12.8, TensorRT 10.9) downloaded to `~/Downloads/zed_sdk`. The user started the installer. No CUDA toolkit was on the laptop before.
 - After the hand guiding, joint 7 is near -2.47 rad (about -141 degrees). The full `communication_test` start pose turns it to +0.785 rad. Check the wrist camera cable before a move with a large joint 7 change.
 
-**Next step:** finish the ZED SDK install and test it with `ZED_Explorer`. Then stage 6: PyTorch, V-JEPA 2-AC, and the time of one plan from a real ZED image (no arm motion).
+- ZED SDK 5.6 installed (with the CUDA 12.9 toolkit; the NVIDIA driver 580 did not change). Test with the Python API: ZED 2, serial 29056249, 30 of 30 frames at HD720, depth works (NEURAL_LIGHT). Stage 5 passes.
+
+### Gripper: it is a Robotiq 2F, not a Franka Hand
+
+- The gripper has a USB cable (FTDI USB to RS-485 adapter). It connects to the **laptop** (`/dev/ttyUSB0`), not to the robot. It answers as a Robotiq 2F on Modbus RTU (115200 baud, slave 9). This is why Desk shows "Franka Hand: Disconnected".
+- The user is now in the `dialout` group (serial port access). Log out and in again for the group to apply.
+- `libfranka_extras/robotiq_gripper.py`: status, activate, open, close, goto. Activation, open and close work.
+- Desk still has the Franka Hand as the end-effector (0.73 kg, and a tool frame 10.3 cm below the flange). The real fingertips are about 6 cm lower than the reported hand height. Ask the BRL technician to set the correct end-effector in Desk.
+
+### Straight-line moves and the first pick (pass)
+
+- `small_step_test`: the hand moves a few cm in x, y or z and back (Cartesian pose control). 3 cm up and back: pass.
+- `guarded_move`: a straight-line move that stays at the end, with an optional force guard (stops at a 6 N change).
+- First pick: gripper open above a block, move down, close, `guarded_move` 10 cm up with the block held, 9.5 cm down, open. Pass. The full `pick_test.py` sequence (with the guarded descent) is written, but one complete run is not yet confirmed.
+
+### Stage 6: model (in progress)
+
+- Python environment `~/venvs/vjepa`. V-JEPA 2 code at commit 204698b in `~/vjepa/vjepa2`. Weights `vjepa2-ac-vitg.pt` (11.76 GB) in `~/vjepa/weights`, size checked against the server.
+
+**Next step:** stage 6: load V-JEPA 2-AC on the GPU and time one plan from a real ZED image (no arm motion).
 
 **Open items before the model drives the arm:**
-- Franka Hand: Desk shows "Disconnected". Check the Hand cable and the end-effector settings. Gripper commands do not work until this is fixed.
 - Python control of the arm: choose panda-py or franky for libfranka 0.9.2.
 - The loop code (camera, model, planner, arm), first without motion.
 - Update the ethics record of the project.

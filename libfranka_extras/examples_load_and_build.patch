@@ -1,13 +1,16 @@
 diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
-index 5e281f89..5585d4df 100644
+index 5e281f89..cf8ad9d3 100644
 --- a/examples/CMakeLists.txt
 +++ b/examples/CMakeLists.txt
-@@ -39,6 +39,8 @@ set(EXAMPLES
+@@ -39,6 +39,11 @@ set(EXAMPLES
    motion_with_control
    print_joint_poses
    vacuum_object
 +  tiny_wrist_test
 +  hold_test
++  small_step_test
++  gripper_state
++  guarded_move
  )
  
  foreach(example ${EXAMPLES})

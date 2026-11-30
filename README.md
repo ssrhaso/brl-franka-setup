@@ -22,7 +22,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 
 | Part | Details |
 |---|---|
-| Arm | Franka Emika Panda, labelled "FARSCOPE FRANKA 2", with the Franka Hand. A wrist camera (Intel RealSense) is on a mount. Hand, camera and mount: about 0.5 kg more than the Hand alone |
+| Arm | Franka Emika Panda, labelled "FARSCOPE FRANKA 2", with a Robotiq 2F gripper (USB to the laptop; Desk wrongly has a Franka Hand). A wrist camera (Intel RealSense) is on a mount. Hand, camera and mount: about 0.5 kg more than the Hand alone |
 | Control box | The black box on the shelf under the robot table. The thick arm cable connects to its left end (silver round plug) |
 | Cameras | One Stereolabs ZED 2 stereo camera on a tripod (the camera type of DROID). Wrist camera: Intel RealSense D435i |
 | Laptop | BRL loan laptop: Ubuntu 24.04.3, Intel Core Ultra 9, 32 GB RAM, NVIDIA RTX 5070 Ti laptop GPU (12 GB, Blackwell). On loan until early January 2027 at least |
@@ -34,9 +34,9 @@ This repository holds notes and small check scripts only. It holds no passwords 
 |---|---|---|
 | 1 | Network to the control box, Desk in the browser | Pass. Robot at 172.16.0.3. Use Chrome for Desk |
 | 2 | libfranka 0.9.x, read-only test (`echo_robot_state`) | Pass. libfranka 0.9.2, system 4.2.1 |
-| 3 | First motion (`communication_test`, one small move) | Pass with a 0.5 kg load fix in code (`hold_test`, `tiny_wrist_test`) |
+| 3 | First motion (`communication_test`, one small move) | Pass with a 0.5 kg load fix in code. Straight-line moves and a first block pick also pass |
 | 4 | Real-time kernel decision | Keep the normal kernel for now (success rate 0.985) |
-| 5 | ZED cameras | One ZED 2 and the wrist RealSense D435i work on USB 3. ZED SDK 5.6 installing |
+| 5 | ZED cameras | Pass. One ZED 2 (SDK 5.6, depth works) and the wrist RealSense D435i |
 | 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Not started |
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).
