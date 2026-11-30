@@ -78,14 +78,34 @@ Add one entry for each session: date, what was done, results, next step. Newest 
 - `guarded_move`: a straight-line move that stays at the end, with an optional force guard (stops at a 6 N change).
 - First pick: gripper open above a block, move down, close, `guarded_move` 10 cm up with the block held, 9.5 cm down, open. Pass. The full `pick_test.py` sequence (with the guarded descent) is written, but one complete run is not yet confirmed.
 
-### Stage 6: model (in progress)
+### Stage 6: model on the GPU (first results, no arm motion)
 
-- Python environment `~/venvs/vjepa`. V-JEPA 2 code at commit 204698b in `~/vjepa/vjepa2`. Weights `vjepa2-ac-vitg.pt` (11.76 GB) in `~/vjepa/weights`, size checked against the server.
+- Python environment `~/venvs/vjepa`: PyTorch 2.11.0+cu128. `torch.cuda.is_available()` is True on the RTX 5070 Ti laptop GPU.
+- V-JEPA 2 code at commit 204698b in `~/vjepa/vjepa2`. Weights `vjepa2-ac-vitg.pt` (11.76 GB) in `~/vjepa/weights`, size checked against the server.
+- Test script: `model_tests/time_plan.py`. It loads the encoder and the action-conditioned predictor from the local checkpoint (all keys match), and plans one action with CEM on the example Franka trajectory of the vjepa2 repository.
+- Precision: encoder weights in bf16, predictor weights in float32 with bf16 autocast (the predictor fails with bf16 weights: a dtype error in the attention). Tokens are kept in bf16 and the predictor runs in batches of 100 samples (50 for a horizon above 1).
 
-**Next step:** stage 6: load V-JEPA 2-AC on the GPU and time one plan from a real ZED image (no arm motion).
+| Item | Result |
+|---|---|
+| Model load | 14 s, 3.0 GB GPU |
+| Encode 2 frames | 0.30 s |
+| Plan, quick (100 samples, 5 steps, horizon 1) | 4.7 s, 4.5 GB peak |
+| Plan, paper (800 samples, 10 steps, horizon 1) | **72.5 s**, 7.4 GB peak |
+| Plan, project (300 samples, 15 steps, horizon 3) | Not timed (run stopped). Without the memory changes it was out of GPU memory |
+
+- Sanity check: the true action of the example is xyz = [0.092, 0.031, 0.084] m. The plans give [0.05, 0.05, 0.05] m (the limit of 0.05 m on each axis). The direction agrees.
+- Before the memory changes (all weights in float32, tokens in float32), the paper and project settings were out of GPU memory on the 12 GB GPU.
+
+
+### End of the session
+
+**Next step:** time the project planner setting (300 samples, 15 steps, horizon 3). Then write the loop code (ZED image, model, planner, arm, gripper) and run it first without motion (print the actions only).
 
 **Open items before the model drives the arm:**
-- Python control of the arm: choose panda-py or franky for libfranka 0.9.2.
-- The loop code (camera, model, planner, arm), first without motion.
+- One complete run of `pick_test.py` (the guarded descent) is not yet confirmed.
+- Python control of the arm: choose panda-py or franky for libfranka 0.9.2, or call the `guarded_move` program from Python (as `pick_test.py` does).
+- The state for the model (7 values: end-effector pose and gripper) must come from the real tool point. Desk has a Franka Hand tool frame; the Robotiq fingertips are about 6 cm lower.
+- Ask the BRL technician to set the Robotiq gripper and the camera as the end-effector in Desk (mass and tool frame). Then remove the 0.5 kg `setLoad` from the code.
+- The metal table gives glare in the wrist camera. A matte mat can help.
 - Update the ethics record of the project.
-- Optional: set the correct load in Desk with the BRL technician, so that Desk tasks and other users also have it.
+- Log out and in again on the laptop (the `dialout` group for the gripper serial port).

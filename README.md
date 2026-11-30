@@ -16,6 +16,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [LOH.md](LOH.md) | The method under test (Library of Hands) and how it maps onto the robot |
 | [MODELS.md](MODELS.md) | Checked facts for V-JEPA 2-AC (main) and DINO-WM (backup) |
 | [libfranka_extras/](libfranka_extras/) | Two small test programs and the load patch for the libfranka 0.9.2 examples |
+| [model_tests/](model_tests/) | The script that loads V-JEPA 2-AC and times one plan |
 | [scripts/check_setup.sh](scripts/check_setup.sh) | A read-only check of the network, the drivers and the software. It does not move the robot |
 
 ## Hardware
@@ -37,7 +38,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | 3 | First motion (`communication_test`, one small move) | Pass with a 0.5 kg load fix in code. Straight-line moves and a first block pick also pass |
 | 4 | Real-time kernel decision | Keep the normal kernel for now (success rate 0.985) |
 | 5 | ZED cameras | Pass. One ZED 2 (SDK 5.6, depth works) and the wrist RealSense D435i |
-| 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Not started |
+| 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Model loads and plans. Paper setting: 72.5 s for each plan, 7.4 GB. Project setting not yet timed |
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).
 
