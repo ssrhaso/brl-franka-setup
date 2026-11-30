@@ -1,0 +1,23 @@
+# Builds and third-party clones (build them on the laptop)
+build/
+libfranka/
+vjepa2/
+
+# Model weights and recordings
+*.pt
+*.pth
+*.svo
+*.svo2
+data/
+recordings/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
