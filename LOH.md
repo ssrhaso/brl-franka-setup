@@ -30,8 +30,8 @@ Calibration before deployment, with no hand and known actions: the sensor R² (b
 | Camera for the model | The left image of the ZED 2 on its tripod. The model uses one exterior camera. The wrist RealSense D435i is not a model input (record it for the video only) |
 | Block | One V-JEPA 2-AC step: one end-effector move, about 1 s |
 | Command c | The x and y end-effector translation that the planner sends. z passes through with no map, as in the RoboCasa tests of the paper. Reach does not use the gripper |
-| Hand (natural) | A camera move: the ZED 2 tripod moves from position A to position B (tape marks on the floor). V-JEPA 2-AC reads the action axes from the camera view, so a new view turns the action frame |
-| Hand (injected, fallback) | A turn of the x and y commands by 90 degrees in software, before they reach libfranka |
+| Hand (main test, E2-ctrl) | The controller frame: the controller interface reads the x and y of each command in a frame turned by 90 degrees, before they reach libfranka. This is applied in our code; report it as such |
+| Hand (pilot, E0-B) | A camera move: the ZED 2 tripod moves from position A to position B (tape marks on the floor). V-JEPA 2-AC reads the action axes from the camera view, so a new view turns the action frame. Sensor only |
 | Reading | Invert the V-JEPA 2-AC predictor on the images before and after each move (the planner's own rollout) |
 | Calibration | The E0 random moves at position A: sensor R², gain g, threshold θ |
 
@@ -39,7 +39,7 @@ The three planners of the main test (TEST_DESIGN.md, E2):
 
 1. **Frozen**: V-JEPA 2-AC with its planner unchanged.
 2. **LoH**: the same planner through the map that LoH chooses.
-3. **True hand**: the same planner through the map measured at each camera position from the E0 moves (the upper bound).
+3. **Told planner**: the frozen planner with the normal controller on the same goals. A plan through the true map (the inverse of the 90-degree turn) gives the same motion (the upper bound).
 
 ## Evidence for V-JEPA 2-AC (simulation, RoboCasa, place task)
 
