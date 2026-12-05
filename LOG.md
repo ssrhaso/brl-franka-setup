@@ -188,6 +188,20 @@ Changes since the last session (made off the arm, on the project laptop):
 - Pick test (`pick_test.py`): pass. Contact with the table at a Desk tool height of about 0.058 m.
 - Stack 1: blue cube onto the grey bar lying flat, carried 18 cm (pick y +0.164, place y -0.016). Pass: grip at finger position 142, place contact after 12.1 cm.
 - Stack 2: blue cube onto the grey bar standing up (`--travel 0.27`). Pass: the wrist camera shows the cube centred on the end of the bar. Images in `~/demos/`.
+### E1 pilot (not counted): first closed-loop reach by the frozen planner
+
+- The E1 script of the other laptop (commit b9eecbf) was read and checked: dry run correct; `--mock` E1 ran 10 of 10 normal, 0 of 10 turned after a fix (the mock arm now has the real home orientation; commit df5091e). The real hand was 0.38 degrees and 0.5 mm from home: `move_to_q` was built but not needed.
+- `e1_episode.py --k 0 --controller normal --step` into `~/e1/pilot` (800 samples, 70 to 71 s for each plan):
+
+| Step | Distance to goal | Sent (cm) | Angle error |
+|---|---|---|---|
+| 0 | 19.0 cm | (-5.0, -5.0, +2.1) | 0 deg |
+| 1 | 12.1 cm | (-5.0, -3.9, -0.5) | -7 deg |
+| 2 | 5.9 cm | (-0.8, -2.6, -1.2) | +20 deg |
+
+- **Success after 3 moves, 3.4 cm from goal 0.** The last step is smaller: the planner slows near the goal. The final image matches `goal_0.png`. Back at home within 0.4 cm.
+- Attempt 0 was aborted before any move (the user stop was pressed: "User stopped"). It stays in `episodes.jsonl` as aborted.
+
 - Camera shift (phase correlation on the background, against `goals/A/img/home.png`): E0 moves 0 to 120: 0 px. Moves 121 and 122 (the cable came out): -4 to -7 px in x. Moves 123 to 149: +2 to +3 px in x. Tell the E0 analysis; the shift is under 1 px after the resize to 256 x 256.
 - Scene reset for E1 (end of 7 Dec): bar and box off the table; the robot put the blue cube back under home; hand at home within 0.4 mm. The live image differs from the goal home image by a 2 px camera shift, about 1 cm of cube position, and 5 % more light.
 - ZED note: after a cable is reconnected, the ZED can fail to open for some seconds ("CAMERA MOTION SENSORS NOT DETECTED"). Wait and open again. The ZED has its own internal USB hub; this is the "USB3.2 Hub" in `lsusb -t`.
