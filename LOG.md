@@ -188,6 +188,8 @@ Changes since the last session (made off the arm, on the project laptop):
 - Pick test (`pick_test.py`): pass. Contact with the table at a Desk tool height of about 0.058 m.
 - Stack 1: blue cube onto the grey bar lying flat, carried 18 cm (pick y +0.164, place y -0.016). Pass: grip at finger position 142, place contact after 12.1 cm.
 - Stack 2: blue cube onto the grey bar standing up (`--travel 0.27`). Pass: the wrist camera shows the cube centred on the end of the bar. Images in `~/demos/`.
+- Camera shift (phase correlation on the background, against `goals/A/img/home.png`): E0 moves 0 to 120: 0 px. Moves 121 and 122 (the cable came out): -4 to -7 px in x. Moves 123 to 149: +2 to +3 px in x. Tell the E0 analysis; the shift is under 1 px after the resize to 256 x 256.
+- Scene reset for E1 (end of 7 Dec): bar and box off the table; the robot put the blue cube back under home; hand at home within 0.4 mm. The live image differs from the goal home image by a 2 px camera shift, about 1 cm of cube position, and 5 % more light.
 - ZED note: after a cable is reconnected, the ZED can fail to open for some seconds ("CAMERA MOTION SENSORS NOT DETECTED"). Wait and open again. The ZED has its own internal USB hub; this is the "USB3.2 Hub" in `lsusb -t`.
 
 **Next step:** the E0-A analysis on the project laptop (rule: sensor R-squared of 0.5 or more with the normal controller; report the angle of the map and its change with the turned controller). Then the episode script for E1-ctrl.
