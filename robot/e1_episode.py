@@ -160,6 +160,8 @@ def main(argv=None):
     arm, mock_cam = brl.make(a.mock, a.speed, seed=a.seed)
     if a.mock:
         arm.p = home.copy()
+        if "O_T_EE_home" in gj:                         # the stand-in hand has the real home orientation
+            arm.R = np.asarray(gj["O_T_EE_home"], np.float64).reshape(4, 4).T[:3, :3].copy()
         planner = vp.MockPlanner(samples=a.samples, steps=a.cem_steps, seed=a.seed, tip_offset=a.tip_offset)
     else:
         print("Loading V-JEPA 2-AC (about 15 s) ...")

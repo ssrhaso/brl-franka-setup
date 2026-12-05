@@ -116,9 +116,11 @@ class MockArm:
         self.noise = noise_m
         self.rng = np.random.default_rng(seed)
 
+    R = np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], np.float64)   # hand points down; set it to a real home
+
     def pose(self) -> list[float]:
         t = np.eye(4)
-        t[:3, :3] = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
+        t[:3, :3] = self.R
         t[:3, 3] = self.p
         return t.T.reshape(-1).tolist()
 
