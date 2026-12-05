@@ -40,6 +40,8 @@ The planner (CEM, 400 samples, 10 steps, horizon 1, about 35 s for each plan) go
 
 5 of 5 within 45 degrees (median 28 degrees). This is the first sign that E1 can pass at position A. It is one plan for each goal, not a closed loop.
 
+Caution: the planner clips each xyz value at 5 cm. All five plans hit the clip on one or both axes, so the planned direction is pulled toward a diagonal. The angle errors are a coarse check only.
+
 ### Scripted demos (7 Dec 2026, no model)
 
 | Demo | Result |
@@ -65,15 +67,15 @@ None of these is done. E0-A gives the data for the sensor check of LoH, but the 
 | Order | Step | What | Time | Arm moves |
 |---|---|---|---|---|
 | 1 | E0-A analysis | Read each E0 move through the frozen predictor. Fit the map from commands to readings. Rule: R-squared of 0.5 or more with the normal controller; the angle of the map changes by about 90 degrees with the turned controller | Offline, on the project laptop | No |
-| 2 | E1 script | One episode: ZED image, state, goal image, plan (CEM, horizon 1), clip each xyz move to 5 cm, keep the hand inside the workspace box and above the table, send through `guarded_move`. Stop within 5 cm of the goal or after 12 steps. A `--step` mode asks for Enter before each move | About 1 h to write and test with `--mock` | No |
-| 3 | E1 pilot | One episode to goal 0 with the normal controller, in `--step` mode. Not counted | About 10 min | Yes |
-| 4 | E1-ctrl | 10 normal episodes, then 10 turned (5 goals, 2 each) | About 2.5 h at 400 samples | Yes |
-| 5 | LoH on the robot | The LoH object of LOH.md, with the E0 reading as its sensor | Offline, then a test with `--mock` | No |
-| 6 | E2-ctrl | The main test, as fixed in TEST_DESIGN.md | 2 to 3 sessions | Yes |
+| 2 | E1 script | Done (7 Dec): `robot/e1_episode.py` with `robot/vjepa_planner.py`. One episode: ZED image, state, goal image, plan (CEM, horizon 1), each xyz value at most 5 cm, the hand kept inside a box around home and above the table, moves through `guarded_move` (force guard when z goes down). Stop within 5 cm of the goal or after 12 moves. `--step` asks for Enter before each move. Tested with `--dry-run` and `--mock` (20 episodes, resume, an aborted episode). Not yet tested on the arm | Done | No |
+| 3 | E1 pilot | One episode to goal 0 with the normal controller, in `--step` mode. Not counted | About 10–15 min | Yes |
+| 4 | E1-ctrl | 10 normal episodes, then 10 turned (5 goals, 2 each) | About 2.5–5 h at 800 samples | Yes |
+| 5 | LoH on the robot | The LoH object of LOH.md, with the E0 reading as its sensor. `vjepa_planner.Planner.xy_map` is the hook for "plan through the map" | Offline, then a test with `--mock` | No |
+| 6 | E2-ctrl | The main test, as fixed in TEST_DESIGN.md | 3 to 4 sessions at 800 samples | Yes |
 
 ### Decisions for the user
 
-- **Plan size.** 400 samples (about 35 s for each plan) or 800 samples (about 72 s, the paper setting). 400 halves the time of E1 and E2. Proposal: 400, and report it.
+- **Plan size: decided on 7 Dec 2026, 800 samples.** An offline check of 400 against 800 samples on DROID data, with rules fixed before the run (144 paired plans): the mean angle passes (+0.6 degrees [−1.7, +3.1], bar: upper bound +5); the share of plans within 30 degrees fails (−1.4 points [−5.6, +2.1], bar: lower bound −5). By its rule, the robot keeps 800 samples.
 - **Order of E0 analysis and E1.** TEST_DESIGN.md puts the E0 analysis first. E1 does not need it. Proposal: run the E1 pilot at the next session even if the analysis is not finished, and keep E2 after the analysis.
 - **Scripted demos.** They are good for a video, but they are not results. Proposal: keep them for E3 (stretch), and use them to record sub-goal images if E3 is done.
 
@@ -84,4 +86,4 @@ None of these is done. E0-A gives the data for the sensor check of LoH, but the 
 | The gripper is a Robotiq 2F-85 with a RealSense mount (the DROID gripper is also a 2F-85, but without this mount) | The model sees a different wrist | Check the closed-loop reach in the E1 pilot |
 | The state uses the Desk tool point (Franka Hand frame), about 6 cm above the Robotiq fingertips | A small error in the state of the model | Compare the two conventions on the E0 data (step 1) |
 | Short cables | A cable came out at move 122 of E0 | Put the laptop nearer, or use longer cables (the ZED directly in the laptop) |
-| Objects added to the scene after Goals | The goal images and the current image differ in more than the hand | Keep the scene of Goals A for E1 and E2 (the blue cube only) |
+| Objects added to the scene after Goals; the stacking demos moved the blue cube and the grey bar | The goal images and the current image differ in more than the hand | Before E1: put the scene back as in `~/goals/A/img/home.png` and mark the cube place with tape, or capture Goals again at the same home before any counted episode. Keep this scene for E1 and E2 |

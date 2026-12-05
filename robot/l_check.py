@@ -2,7 +2,8 @@
 """L check (TEST_DESIGN.md, step L): 5 commanded moves of 3 cm arrive within 1 cm. Also tests the pose reading and
 one ZED image.
 
-The arm moves +x, -x, +y, -y and a diagonal (3 cm each, x and y only), so it ends where it started. The first
+The arm moves +x, -x, +y, -y and a diagonal (3 cm each, x and y only). It ends 2.1 cm from the start in x and y
+(the diagonal): move it back with `guarded_move <IP> -2.12 -2.12 0 2 0` before Goals. The first
 motion of the session: a BRL technician present, a hand on the user stop.
 
   python3 l_check.py --dry-run          # the moves only; no robot

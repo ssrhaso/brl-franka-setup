@@ -192,3 +192,13 @@ Changes since the last session (made off the arm, on the project laptop):
 
 **Next step:** the E0-A analysis on the project laptop (rule: sensor R-squared of 0.5 or more with the normal controller; report the angle of the map and its change with the turned controller). Then the episode script for E1-ctrl.
 
+## 7 Dec 2026 (off the arm): plan size and the E1 script
+
+- **Plan size: 800 samples.** The offline check of CEM 400 against 800 samples on DROID data (rules fixed before the run, 144 paired plans) ended: mean angle +0.6 degrees [−1.7, +3.1], pass; share of plans within 30 degrees −1.4 points [−5.6, +2.1], fail (bar: lower bound −5). By its rule, E1 and E2 keep 800 samples (72.5 s for each plan). TEST_DESIGN.md and STATUS.md are updated.
+- **E1 script.** `robot/e1_episode.py` (episodes, resume, `--step`, `--mock`) and `robot/vjepa_planner.py` (the model code of `plan_check.py` as a class; `xy_map` is the hook for LoH in E2). `brl.py` has `move_xyz` (x, y and z through `guarded_move`). Tested with `--dry-run` and `--mock`: 20 episodes, the safety box, resume, and an aborted episode. Not yet tested on the arm.
+- **Home orientation.** `e1_episode.py` stops if the hand is turned more than 5 degrees from the home orientation of the goal images. New program `libfranka_extras/move_to_q.cpp` puts the arm back at the home joints (`Q` above). Not yet built or tested on the arm.
+- **Scene.** The stacking demos moved the blue cube and the grey bar. Before E1, put the scene back as in `~/goals/A/img/home.png`, or capture Goals again at the same home before any counted episode.
+- `plan_check.py`: all five first plans hit the 5 cm clip on one or both axes, so their angle errors are a coarse check only.
+
+**Next step:** E1, in the order of [robot/README.md](robot/README.md), "Step E1": build `move_to_q`, check the home pose and the scene, the dry run, the pilot in `--step` mode (not counted), then E1-ctrl. The E0-A analysis runs on the project laptop at the same time; E2 waits for it.
+

@@ -19,7 +19,7 @@ A frozen world model infers the direction of its actions from the camera image. 
 | Change 1 (first) | **The controller frame.** The x and y of each command are turned by +90 degrees about the z axis of the robot base before they reach libfranka, as by a controller that reads the commands in a frame turned from the base. This turn is applied in our code: always report it as such. It needs no new LoH code for E1 and no tripod move |
 | Change 2 (pilot only) | **The camera.** The ZED 2 tripod moves from position A to a position B. Sensor only (E0-B), and only if sessions remain after E2-ctrl. In simulation a moved camera changed more than the action frame, so a closed-loop camera test needs its own plan |
 | Model input | The left image of the ZED 2 (1280 x 720), preprocessed as in MODELS.md. The wrist RealSense is not a model input |
-| Planner setting | The paper setting: 800 samples, 10 iterations, top 10, horizon 1, xyz clip ±0.05 m. If one plan takes more than 60 s, use 400 samples and record it |
+| Planner setting | The paper setting: 800 samples, 10 iterations, top 10, horizon 1, xyz clip ±0.05 m. 7 Dec 2026: an offline check of 400 against 800 samples on DROID data (rules fixed before the run) did not show that 400 plans as well (share of plans within 30 degrees: −1.4 points, lower bound −5.6 against a bar of −5). E1 and E2 keep 800 samples (72.5 s for each plan) |
 | Episode | 5 goals, 10–20 cm from the home pose. At most 12 steps. Success: the end effector ends within 5 cm of the goal position (from the robot state). All arms use the same numbers |
 | Gripper | Not used. Reach needs no gripper command |
 
@@ -66,11 +66,11 @@ Metrics for E1 and E2: reach success, the direction error of the first action, t
 
 | Item | Estimate |
 |---|---|
-| One plan | 72.5 s at 800 samples (measured); about 36 s at 400 samples (to measure) |
-| One episode | 12 steps or fewer: about 5–8 min |
+| One plan | 72.5 s at 800 samples (used); about 35 s at 400 samples (measured 7 Dec, not used) |
+| One episode | 12 steps or fewer: about 5–16 min |
 | E0 at one position | About 30 min of moves, then the offline analysis |
-| E1 | 20 episodes: 2–3 h |
-| E2-ctrl | 90 episodes: 8–12 h (2–3 sessions) |
+| E1 | 20 episodes: about 2.5–5 h |
+| E2-ctrl | 90 episodes: about 12–24 h (3–4 sessions) |
 
 ## Data
 

@@ -16,8 +16,8 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [TEST_DESIGN.md](TEST_DESIGN.md) | The plan: decisions, the task and the steps S6, L, E0 to E3 with their rules |
 | [LOH.md](LOH.md) | The method under test (Library of Hands) and how it maps onto the robot |
 | [MODELS.md](MODELS.md) | Checked facts for V-JEPA 2-AC (main) and DINO-WM (backup) |
-| [libfranka_extras/](libfranka_extras/) | Small test programs (`read_pose`, `guarded_move` and others) and the load patch for the libfranka 0.9.2 examples |
-| [robot/](robot/) | The scripts for the steps L, Goals and E0-A, and their order of use |
+| [libfranka_extras/](libfranka_extras/) | Small programs (`read_pose`, `guarded_move`, `move_to_q` and others) and the load patch for the libfranka 0.9.2 examples |
+| [robot/](robot/) | The scripts for the steps L, Goals, E0-A and E1 (and the demos), and their order of use |
 | [model_tests/](model_tests/) | The script that loads V-JEPA 2-AC and times one plan |
 | [scripts/check_setup.sh](scripts/check_setup.sh) | A read-only check of the network, the drivers and the software. It does not move the robot |
 

@@ -1,6 +1,6 @@
-# Robot scripts: steps L, Goals and E0-A
+# Robot scripts: steps L, Goals, E0-A and E1
 
-These scripts do the steps L, Goals and E0-A of [TEST_DESIGN.md](../TEST_DESIGN.md). They load no model. The arm moves only through the tested `guarded_move` program, in x and y only, at the home height.
+These scripts do the steps L, Goals, E0-A and E1 of [TEST_DESIGN.md](../TEST_DESIGN.md). The arm moves only through the tested `guarded_move` program. L, Goals and E0-A load no model and move in x and y only, at the home height. E1 uses the frozen V-JEPA 2-AC planner and moves in x, y and z (see "Step E1" below).
 
 | Script | Step | Arm moves | Output |
 |---|---|---|---|
@@ -9,6 +9,10 @@ These scripts do the steps L, Goals and E0-A of [TEST_DESIGN.md](../TEST_DESIGN.
 | [l_check.py](l_check.py) | L | 5 moves of 3 cm, back to the start | PASS or FAIL, and one ZED image |
 | [goals_capture.py](goals_capture.py) | Goals | To 5 goals 10–20 cm from home, back to home after each | `goals.json`, `img/home.png`, `img/goal_K.png` |
 | [e0_capture.py](e0_capture.py) | E0-A | 120 normal and 30 turned moves of 3–5 cm, inside ±10 cm of home | `moves.jsonl`, `meta.json`, `img/` (the E0 format of TEST_DESIGN.md) |
+| [plan_check.py](plan_check.py) | Before E1 | No | The first planned action for each goal, against the true direction |
+| [vjepa_planner.py](vjepa_planner.py) | E1, E2 | (Library) | The frozen V-JEPA 2-AC planner (the model code of `plan_check.py`), and a stand-in for `--mock` |
+| [e1_episode.py](e1_episode.py) | E1 | Planned moves of at most 5 cm in each of x, y and z, inside a box around home | `episodes.jsonl`, `steps.jsonl`, `meta.json`, `img/` |
+| [pick_place.py](pick_place.py) | Demos (E3) | Teach and repeat | None |
 
 Each script has two test modes:
 
@@ -80,6 +84,30 @@ Before each command that moves the arm: the workspace is clear, and a hand is on
    2. Shut down as in [CHECKLIST.md](../CHECKLIST.md). Do not move the tripod.
 10. **Copy the data off the laptop.** `tar -cf ~/brl_2026-12-07.tar -C ~ e0 goals`. Copy the file to a USB stick or a cloud drive, for the offline analysis on the project laptop. Do not add the data to this repository: it is public, and the analysis is not in it.
 11. Add an entry to [LOG.md](../LOG.md): the home `Q` line, the results of each step, and the next step.
+
+## Step E1 (frozen planner, normal and turned controller)
+
+Planner setting: 800 samples, 10 steps, horizon 1 (the default; TEST_DESIGN.md, "Planner setting"). One plan takes about 72 s.
+
+1. **Before the first episode.**
+   1. The scene is as in `~/goals/A/img/home.png` (the blue cube at its place, no other objects). If the scene cannot be put back, run Goals again at the same home into `~/goals/A2`, and use that folder. Do this before any counted episode.
+   2. The hand is at home, with the home orientation. The script stops if the hand is turned more than 5 degrees from the home orientation of the goal images (hand guiding for the demos can turn it). To put the arm back at the home joints (`Q` line of LOG.md, 7 Dec 2026):
+      - Build `move_to_q` one time, as `read_pose` (copy `../libfranka_extras/move_to_q.cpp` to `~/franka/libfranka/examples/`, add `move_to_q` to the list in `CMakeLists.txt`, build).
+      - It moves the arm at once, with no question: the workspace is clear, a hand is on the user stop. It refuses if a joint must turn more than 1.2 rad (then guide the arm nearer by hand first).
+      - `~/franka/libfranka/build/examples/move_to_q 172.16.0.3 -0.156989076 -0.256077443 0.117460803 -2.57610296 0.0604421747 2.32928336 -0.116243319`
+      - Then `read_pose`: the hand is at x 0.427, y −0.015, z 0.248 m.
+   3. The ZED cable is directly in a laptop USB port. No other program uses the ZED or the GPU.
+2. **Dry run** (no robot, no model): `$PY e1_episode.py --goals ~/goals/A --out ~/e1/A --e1 --dry-run`
+3. **Pilot** (one episode, not counted): `$PY e1_episode.py --goals ~/goals/A --out ~/e1/pilot --k 0 --controller normal --step`
+   - At each step the script prints the planned command and the move that it will send, then waits for Enter. Type `q` to stop: the arm stays where it is.
+   - Watch the first moves. If the hand goes away from the goal again and again, stop and tell the agent.
+4. **E1-ctrl** (counted): `$PY e1_episode.py --goals ~/goals/A --out ~/e1/A --e1`
+   - 10 episodes with the normal controller, then 10 with the turned controller (goals 0 to 4, two times each). About 2.5–5 h.
+   - After a stop or Ctrl+C, run the same command again. It moves the hand home first (it asks) and goes on. An aborted episode is run again; every attempt stays in `episodes.jsonl`.
+   - At the end it prints the count of reached goals for each controller. Rule of E1 (TEST_DESIGN.md): normal 7 of 10 or more, and normal minus turned 15 points or more.
+5. Copy `~/e1` off the laptop with the other data. Add the results to LOG.md.
+
+The safety limits of `e1_episode.py` (not part of the planner): each xyz value at most 5 cm; the hand stays inside x and y ±22 cm of home and z from home −8 cm (never below 0.15 m) to home +10 cm; a move that would leave this box is cut at the edge (the record marks it); a move down uses the force guard (6 N), and a contact ends the episode as a failure.
 
 ## When a script stops
 

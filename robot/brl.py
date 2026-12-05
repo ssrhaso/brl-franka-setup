@@ -92,6 +92,21 @@ class RealArm:
             raise RuntimeError(f"guarded_move failed: {out.stdout.strip()} {out.stderr.strip()}")
         return dict(moved_cm=float(m.group(1)), contact=m.group(2) == "1")
 
+    def move_xyz(self, dx_m: float, dy_m: float, dz_m: float, guard: bool = False) -> dict:
+        """One straight move in the base x, y and z. guard: stop at a 6 N force change (use it when z goes down).
+        A move below 0.2 mm is skipped (guarded_move refuses it)."""
+        d = 100.0 * np.array([dx_m, dy_m, dz_m])
+        if max(abs(d[0]), abs(d[1])) > STEP_LIMIT_CM or abs(d[2]) > 30.0:
+            raise ValueError(f"step {np.round(d, 1).tolist()} cm is above the limits")
+        if np.linalg.norm(d) < 0.02:
+            return dict(moved_cm=0.0, contact=False, skipped=True)
+        out = subprocess.run([str(self.move_bin), self.ip, f"{d[0]:.3f}", f"{d[1]:.3f}", f"{d[2]:.3f}",
+                              f"{self.speed:g}", "1" if guard else "0"], capture_output=True, text=True, timeout=60)
+        m = re.search(r"RESULT moved_cm=([\d.eE+-]+) contact=(\d)( error=1)?", out.stdout)
+        if out.returncode != 0 or not m or m.group(3):
+            raise RuntimeError(f"guarded_move failed: {out.stdout.strip()} {out.stderr.strip()}")
+        return dict(moved_cm=float(m.group(1)), contact=m.group(2) == "1", skipped=False)
+
 
 class MockArm:
     """Stand-in with the same interface. It moves a number, never a robot. The hand points down."""
@@ -113,6 +128,15 @@ class MockArm:
         d = np.array([dx_m, dy_m, 0.0]) + np.r_[self.noise * self.rng.standard_normal(2), 0.0]
         self.p = self.p + d
         return dict(moved_cm=float(np.linalg.norm(d[:2]) * 100), contact=False)
+
+    def move_xyz(self, dx_m: float, dy_m: float, dz_m: float, guard: bool = False) -> dict:
+        if max(abs(dx_m), abs(dy_m)) * 100 > STEP_LIMIT_CM or abs(dz_m) > 0.30:
+            raise ValueError("step above the limit")
+        if np.linalg.norm([dx_m, dy_m, dz_m]) < 2e-4:
+            return dict(moved_cm=0.0, contact=False, skipped=True)
+        d = np.array([dx_m, dy_m, dz_m]) + self.noise * self.rng.standard_normal(3)
+        self.p = self.p + d
+        return dict(moved_cm=float(np.linalg.norm(d) * 100), contact=False, skipped=False)
 
 
 # ---------------------------------------------------------------------------------------------------- the camera
