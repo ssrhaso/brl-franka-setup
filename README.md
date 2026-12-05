@@ -11,6 +11,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [CLAUDE.md](CLAUDE.md) | Rules for a coding agent that helps with the set-up |
 | [SETUP.md](SETUP.md) | The set-up in six stages, with the commands and the test for each stage |
 | [CHECKLIST.md](CHECKLIST.md) | Start, shut-down and emergency-stop steps for each session at the arm |
+| [STATUS.md](STATUS.md) | What is tested, the results, and the proposed next steps |
 | [LOG.md](LOG.md) | What happened in each session, and the next step |
 | [TEST_DESIGN.md](TEST_DESIGN.md) | The plan: decisions, the task and the steps S6, L, E0 to E3 with their rules |
 | [LOH.md](LOH.md) | The method under test (Library of Hands) and how it maps onto the robot |
