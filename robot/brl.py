@@ -127,8 +127,14 @@ class ZedCamera:
         init.camera_resolution = sl.RESOLUTION.HD720
         init.camera_fps = 30
         init.depth_mode = sl.DEPTH_MODE.NONE
+        # Connect the ZED cable DIRECTLY to a laptop USB port. Through a USB hub or adapter, about half of the
+        # frames were corrupted (blocks of older frames, shifted sideways). Found on 7 Dec 2026.
+        # The same rectification in every session: use the factory calibration only (no self-calibration at open).
+        init.camera_disable_self_calib = True
         err = self.cam.open(init)
-        if err != sl.ERROR_CODE.SUCCESS:
+        if err == sl.ERROR_CODE.POTENTIAL_CALIBRATION_ISSUE:   # a warning: the camera is open
+            print("ZED warning at open: POTENTIAL CALIBRATION ISSUE (factory calibration is used)")
+        elif err != sl.ERROR_CODE.SUCCESS:
             raise RuntimeError(f"ZED open failed: {err}")
         self.mat, self.rt = sl.Mat(), sl.RuntimeParameters()
         info = self.cam.get_camera_information()

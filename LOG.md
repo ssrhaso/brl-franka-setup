@@ -129,3 +129,57 @@ Changes since the last session (made off the arm, on the project laptop):
 5. At the end: leave the hand at home, lock the joints, copy `~/e0` and `~/goals` off the laptop (not into this repository), and add an entry to this log.
 
 **After this session:** the E0-A analysis on the project laptop (rule: sensor R² of 0.5 or more; report the angle of the turned controller). Then the episode script for E1-ctrl.
+
+## 7 Dec 2026: steps L, Goals and E0-A at position A (done)
+
+### Checks with no motion
+
+- `git pull` gave the new robot scripts. `pyzed` was missing in `~/venvs/vjepa`: installed `requests`, then `/usr/local/zed/get_python_api.py`. The import check prints `ok`.
+- `read_pose` built and works (it needs FCI active).
+- Gripper (Robotiq): activated; opened to position 3 for all steps.
+
+### ZED image fault (fixed)
+
+- With the ZED cable through a USB hub or adapter, about half of the frames were corrupted (blocks of older frames, shifted sideways). With the cable directly in a laptop USB port: 0 of 30 bad frames, 30 fps, with depth off and with depth on.
+- `robot/brl.py`: depth stays `NONE`; self-calibration is off (`camera_disable_self_calib`), so that every session uses the same factory rectification; the open warning `POTENTIAL CALIBRATION ISSUE` is not fatal. Comment added: connect the ZED directly to the laptop.
+- The cables are short. A cable came out at move 122 of E0. Before the next session, put the laptop nearer, or use longer cables (no hub for the ZED).
+
+### Home pose
+
+- The hand was at z = 0.168 m (too low; the block was under it). Moved up 8 cm with `guarded_move`.
+- Home: x 0.427, y -0.015, z 0.248 m (Desk tool point), hand pointing down.
+- Home `Q`: -0.156989076 -0.256077443 0.117460803 -2.57610296 0.0604421747 2.32928336 -0.116243319
+- Camera position A: ZED 2 on the tripod at the front left of the table, feet marked with tape. The robot +y (left) points toward the camera.
+
+### Step L (pass)
+
+- 5 of 5 moves within 1 cm (worst 0.01 cm). Image `~/e0/l_check.png`: the hand is in view.
+- Note: the last L move (a diagonal) ends 2.1 cm from home in x and y, not at the start as the docstring of `l_check.py` says. The hand was moved back with `guarded_move -2.12 -2.12 0`.
+
+### Goals at A (done)
+
+- 5 goals reached, miss 0.02 cm at most. The hand is in view and not hidden in all 6 images (home and goals 0 to 4). Folder `~/goals/A`.
+
+| Goal | Position (m) |
+|---|---|
+| 0 | 0.293, -0.150, 0.248 |
+| 1 | 0.446, -0.136, 0.248 |
+| 2 | 0.369, 0.163, 0.248 |
+| 3 | 0.609, -0.009, 0.248 |
+| 4 | 0.422, 0.129, 0.248 |
+
+### E0-A (done)
+
+- Folder `~/e0/A_2026-12-07`: 150 moves (120 normal, 30 turned), 153 images (1280 x 720 RGB), none missing or corrupted.
+- Miss: median 0.01 cm, max 0.03 cm. Height change: 0.02 cm at most.
+- Turned moves: the measured motion is at 90.0 degrees to the command, as designed.
+- The run was in three parts (5 moves; then a cable came out after move 122; then `--resume`). Moves 5 and 123 have a new before image; the chain of images is otherwise continuous.
+- A chair came into the lower left of the images near move 100. It does not hide the hand.
+- Data packed as `~/brl_2026-12-07.tar` (about 206 MB). Copy it off the laptop for the offline analysis. It is not in this repository.
+
+### Not done
+
+- Plan time at 400 samples (optional, no motion).
+
+**Next step:** the E0-A analysis on the project laptop (rule: sensor R-squared of 0.5 or more with the normal controller; report the angle of the map and its change with the turned controller). Then the episode script for E1-ctrl.
+
