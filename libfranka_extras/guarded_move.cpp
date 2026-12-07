@@ -1,6 +1,6 @@
 // Straight-line move of the hand that STAYS at the end, with an optional contact guard.
 // For the BRL Panda. Called by ~/franka/pick_test.py (which asks for Enter first).
-// Use: guarded_move <robot IP> <dx cm> <dy cm> <dz cm> <speed cm/s> <guard 0|1>
+// Use: guarded_move <robot IP> <dx cm> <dy cm> <dz cm> <speed cm/s> <guard 0|1> [force N, 2-10, default 6]
 //   guard 1: the move stops when the force on the hand changes by more than 6 N
 //            (the fingertips touch the table). guard 0: no force check.
 // Limits: x and y steps up to 10 cm, z up to 30 cm, speed up to 5 cm/s.
@@ -17,8 +17,8 @@
 #include "examples_common.h"
 
 int main(int argc, char** argv) {
-  if (argc != 7) {
-    std::cerr << "Use: " << argv[0] << " <robot IP> <dx cm> <dy cm> <dz cm> <speed cm/s> <guard 0|1>"
+  if (argc != 7 && argc != 8) {
+    std::cerr << "Use: " << argv[0] << " <robot IP> <dx cm> <dy cm> <dz cm> <speed cm/s> <guard 0|1> [force N]"
               << std::endl;
     return -1;
   }
@@ -35,7 +35,8 @@ int main(int argc, char** argv) {
   const std::array<double, 3> dir = {{d[0] / dist, d[1] / dist, d[2] / dist}};
   const double kAccel = 0.05;         // m/s^2, ramp up
   const double kDecel = 0.20;         // m/s^2, ramp down
-  const double kForceLimit = 6.0;     // N, change from the start value
+  // N, change from the start value. Optional 7th argument, 2 to 10 N (default 6).
+  const double kForceLimit = argc == 8 ? std::min(10.0, std::max(2.0, std::atof(argv[7]))) : 6.0;
   const double kMinHeight = 0.03;     // m, lowest reported hand height
 
   double t = 0.0, v = 0.0, travelled = 0.0, f_base = 0.0, f_filt = 0.0;
