@@ -17,7 +17,7 @@ The set-up is a tool. The purpose is to test the Library of Hands method on this
 2. Before each motion command, tell the user what the arm will do. Read the source of the example first.
 3. Before each motion command, ask the user to confirm two things: the workspace is clear, and a hand is on the stop button.
 4. For the first motion, ask the user to have a BRL technician present.
-5. You can run read-only commands yourself: `ping`, `ip`, `nmcli` (show), `uname`, `nvidia-smi`, `echo_robot_state`, `scripts/check_setup.sh`.
+5. You can run read-only commands yourself: `ping`, `ip`, `nmcli` (show), `uname`, `nvidia-smi`, `echo_robot_state`, `read_pose`, `robotiq_gripper.py status`, `scripts/check_setup.sh`, the Python import checks of [robot/README.md](robot/README.md), the `--dry-run` and `--mock` modes of the robot scripts, and `model_tests/time_plan.py` (GPU only, no arm).
 6. Ask before any `sudo` command. Explain what it changes.
 7. Do not change the kernel, the NVIDIA driver or the boot settings without the agreement of the BRL technician. The laptop is a loan.
 8. Do not write passwords, tokens or e-mail addresses into this repository. It is public.
@@ -26,7 +26,7 @@ The set-up is a tool. The purpose is to test the Library of Hands method on this
 
 - The arm is a **Panda**, not an FR3. It needs **libfranka 0.9.x** (system version 4.2.1 or later) or 0.8.0 (system 4.0.x). Check the system version in Desk first. Do not install `ros-jazzy-libfranka` or libfranka 0.10 or later: they are for the FR3.
 - For code (FCI), the laptop connects to the network port of the **control box**, not the port on the arm base.
-- The laptop needs a fixed IP on the same subnet as the robot (default: laptop `172.16.0.1/24`, robot `172.16.0.2`). The robot IP is on the label on the arm base.
+- The laptop needs a fixed IP on the same subnet as the robot. This robot: FCI at `172.16.0.3` (not the default `172.16.0.2`); the laptop profile "Franka Connection" has `172.16.0.10/24`.
 - The default kernel is not real-time. libfranka refuses to connect on it unless the code uses `franka::RealtimeConfig::kIgnore`. See SETUP.md, stage 2.
 - The GPU is Blackwell (sm_120). PyTorch needs a CUDA 12.8 or later build.
 

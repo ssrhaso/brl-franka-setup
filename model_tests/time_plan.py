@@ -98,8 +98,8 @@ def main() -> None:
 
         settings = [
             ("quick (100 samples, 5 steps, horizon 1)", dict(samples=100, cem_steps=5, rollout=1)),
+            ("half (400 samples, 10 steps, horizon 1)", dict(samples=400, cem_steps=10, rollout=1)),
             ("paper (800 samples, 10 steps, horizon 1)", dict(samples=800, cem_steps=10, rollout=1)),
-            ("project (300 samples, 15 steps, horizon 3)", dict(samples=300, cem_steps=15, rollout=3)),
         ]
         for name, kw in settings:
             torch.cuda.reset_peak_memory_stats(); torch.cuda.synchronize(); t0 = time.time()

@@ -39,9 +39,11 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | 3 | First motion (`communication_test`, one small move) | Pass with a 0.5 kg load fix in code. Straight-line moves and a first block pick also pass |
 | 4 | Real-time kernel decision | Keep the normal kernel for now (success rate 0.985) |
 | 5 | ZED cameras | Pass. One ZED 2 (SDK 5.6, depth works) and the wrist RealSense D435i |
-| 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Model loads and plans. Paper setting: 72.5 s for each plan, 7.4 GB. Project setting not yet timed |
+| 6 | GPU, PyTorch and V-JEPA 2-AC (time one plan) | Model loads and plans. Paper setting: 72.5 s for each plan, 7.4 GB. 400 samples: to time in step L |
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).
+
+After stage 6, follow the steps of [TEST_DESIGN.md](TEST_DESIGN.md). Next: the steps L, Goals and E0-A, in the order of [robot/README.md](robot/README.md).
 
 ## Safety
 

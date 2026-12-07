@@ -108,3 +108,24 @@ Add one entry for each session: date, what was done, results, next step. Newest 
 - The metal table gives glare in the wrist camera. A matte mat can help.
 - Update the ethics record of the project.
 - Log out and in again on the laptop (the `dialout` group for the gripper serial port).
+
+## 7 Dec 2026: plan for this session (steps L, Goals and E0-A)
+
+Changes since the last session (made off the arm, on the project laptop):
+
+- The main test is now the controller frame: our code turns the x and y of each command by +90 degrees. The camera is a sensor-only pilot at the end. See [TEST_DESIGN.md](TEST_DESIGN.md).
+- The robot uses the official V-JEPA 2-AC planner at horizon 1. Do not time the project setting (300 samples, 15 steps, horizon 3): the robot does not use it. `model_tests/time_plan.py` now times 400 samples in its place.
+- New: the scripts for the steps L, Goals and E0-A in [robot/](robot/README.md), and the read-only pose program `libfranka_extras/read_pose.cpp`. They pass `--dry-run` and `--mock` (all 150 E0 moves) on the project laptop. They are not yet tested on the arm.
+- Python control of the arm (an open item of 30 Nov): the scripts call `guarded_move` and `read_pose` from Python, as `pick_test.py` does.
+- The state convention (Desk tool point or Robotiq fingertip point) is compared offline on the E0 data. The hand keeps its orientation in all moves, so the x and y moves are the same for both points.
+- Ethics record: the user deals with it. It does not block this session.
+
+**Next step (this session):** follow "Order at the arm" in [robot/README.md](robot/README.md), one step at a time:
+
+1. Checks with no motion: `git pull`, pyzed in `~/venvs/vjepa`, build and test `read_pose`.
+2. Gripper open. Tripod at position A, with the feet marked with tape.
+3. Home pose (hand pointing down, user stop released), then the L check, Goals and E0-A.
+4. Optional, no motion: time one plan at 400 samples.
+5. At the end: leave the hand at home, lock the joints, copy `~/e0` and `~/goals` off the laptop (not into this repository), and add an entry to this log.
+
+**After this session:** the E0-A analysis on the project laptop (rule: sensor R² of 0.5 or more; report the angle of the turned controller). Then the episode script for E1-ctrl.
