@@ -181,5 +181,14 @@ Changes since the last session (made off the arm, on the project laptop):
 
 - Plan time at 400 samples (optional, no motion).
 
+### After E0-A: planner check and stacking demos
+
+- `robot/plan_check.py` (new, no motion): the frozen V-JEPA 2-AC planner (CEM, 400 samples, 10 steps, horizon 1, about 35 s for each plan) from the home image to each goal image of Goals A. The first planned xy action points within 45 degrees of the true direction for 5 of 5 goals (errors -0.1, +27.8, +31.3, +43.0, +23.1 degrees; median 28). The box and a metal bar were on the table in the current image but not in the goal images.
+- `robot/pick_place.py` (new): teach and repeat. `teach pick` and `teach place` save the current hand pose (no motion). `run` moves through guarded_move and the gripper; `--place-guard` lowers the held object until it touches, then releases.
+- Pick test (`pick_test.py`): pass. Contact with the table at a Desk tool height of about 0.058 m.
+- Stack 1: blue cube onto the grey bar lying flat, carried 18 cm (pick y +0.164, place y -0.016). Pass: grip at finger position 142, place contact after 12.1 cm.
+- Stack 2: blue cube onto the grey bar standing up (`--travel 0.27`). Pass: the wrist camera shows the cube centred on the end of the bar. Images in `~/demos/`.
+- ZED note: after a cable is reconnected, the ZED can fail to open for some seconds ("CAMERA MOTION SENSORS NOT DETECTED"). Wait and open again. The ZED has its own internal USB hub; this is the "USB3.2 Hub" in `lsusb -t`.
+
 **Next step:** the E0-A analysis on the project laptop (rule: sensor R-squared of 0.5 or more with the normal controller; report the angle of the map and its change with the turned controller). Then the episode script for E1-ctrl.
 
