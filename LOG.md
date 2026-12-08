@@ -320,3 +320,19 @@ Fixes in this commit:
 
 **Next step:** a dry run of `e2_episode.py` with the real model (no motion), to time one sensor read on the laptop GPU.
 
+
+## 8 Dec 2026: E1 at position A2, done
+
+`e1_episode.py --goals ~/goals/A2 --out ~/e1/A2 --e1`, frozen V-JEPA 2-AC, 20 episodes, ended 15:39.
+
+| Controller | Success |
+|---|---|
+| Normal | 10 / 10 |
+| Turned 90 degrees | 0 / 10 (9 fail after 12 moves; 1 aborted by a reflex) |
+
+- The pass rule is met: the frozen planner works with the normal controller and fails with the turned controller.
+- Episode 19 (turned, goal 4) was stopped by the robot after 3 moves: `cartesian_motion_generator_joint_position_limits_violation`, moved 2.7 cm. The user cleared it (blue lights), and `move_to_q` put the arm home: 0.4268, -0.0154, 0.2482.
+- Data: `~/e1/A2` (episodes.jsonl, steps.jsonl, img).
+- At 13:44 an automatic Ubuntu update changed the NVIDIA driver from 580.173 to 580.196 (the module was built by DKMS). E1 kept running, because its process had the old libraries loaded. After E1, CUDA was not available ("Driver/library version mismatch") until a restart. The automatic update was not caused by us. Ask the BRL technician whether to hold the NVIDIA packages during experiments.
+
+**Next step:** restart the laptop, then a dry run of `e2_episode.py` with the real model (no motion), to time one sensor read.
