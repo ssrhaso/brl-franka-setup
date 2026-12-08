@@ -77,7 +77,7 @@ None of these is done. E0-A gives the data for the sensor check of LoH, but the 
 
 - **Plan size: decided on 7 Dec 2026, 800 samples.** An offline check of 400 against 800 samples on DROID data, with rules fixed before the run (144 paired plans): the mean angle passes (+0.6 degrees [−1.7, +3.1], bar: upper bound +5); the share of plans within 30 degrees fails (−1.4 points [−5.6, +2.1], bar: lower bound −5). By its rule, the robot keeps 800 samples.
 - **Order of E0 analysis and E1.** TEST_DESIGN.md puts the E0 analysis first. E1 does not need it. Proposal: run the E1 pilot at the next session even if the analysis is not finished, and keep E2 after the analysis.
-- **Scripted demos.** They are good for a video, but they are not results. Proposal: keep them for E3 (stretch), and use them to record sub-goal images if E3 is done.
+- **Scripted demos and E3.** Decided on 8 Dec: E3 is pick and place with the turned controller, frozen against LoH. Use `pick_place.py` to record the sub-goal images. Write the E3 design and its rule in TEST_DESIGN.md before any E3 run.
 
 ### Risks
 
