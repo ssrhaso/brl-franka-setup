@@ -286,3 +286,37 @@ The sensor matches the analysis. Notes:
 3. **Position A2.** E0-A was at position A; E2 runs at A2 (camera nudged 3 to 5 px after the resize, darker light). θ can be different there. Check in the first E2 normal episodes that about 95% of the command errors are below θ.
 
 **Next step:** the check of note 2 on the GPU, then E2.
+## 8 Dec 2026 (off the arm): second check of the E2 sensor, on the project laptop
+
+`robot/loh_robot.py` and `robot/e2_episode.py` at c0e015d, read line by line against `memwm/vjepa/robot_e0.py` (the E0-A analysis as run):
+
+- **Same as E0-A:**
+  - tokens (planner preprocessing, bf16, cast to float32);
+  - state (Desk point, gripper 0; all 150 E0 moves have gripper 0);
+  - rotation R1 R0ᵀ;
+  - the 9 starts and their order;
+  - `VJepaAC.invert` settings, and the L1 error of the command;
+  - the write gate, `eff` and `cov`.
+
+  Only the batch differs: E0 inverted 16 moves at a time, E2 inverts one. The effect is small rounding only.
+- The note on the tool point of the first check was correct.
+
+Fixes in this commit:
+
+1. **Covariance in fp32.** The check ran on 12 normal E0-A moves, on one A100. It compared C from central differences of 0.01 box units (0.5 mm) under bf16 autocast with C in fp32:
+
+   | Measure | bf16 | fp32 |
+   |---|---|---|
+   | Trace of C | 6–17 times smaller | reference |
+   | Axis ratio | 1.4–2.7 | 6–27 |
+   | Major axis | up to 68 degrees from fp32 | reference |
+   | Cosine of the Jacobian rows to fp32 | x: 0.4–0.8; y: −0.03 to 0.44 | reference |
+
+   With a step of 0.1 box units, bf16 came close: the major axis within 4 degrees, and tr C 0.67–1.13 of fp32. `cov_box` now runs the predictor in fp32, at the step of the RoboCasa glue (0.01). The inversion stays in bf16, as in E0-A.
+2. **No gradient on the predictor weights.** `VJepaSensor` sets `planner.predictor.requires_grad_(False)`, as `VJepaAC` and the E0-A analysis do. Before, each inversion also computed and kept a gradient for all 305M weights (about 1.2 GB of GPU memory, and slower). The readings do not change.
+3. **`calib/e0a.json`:** `tip_offset_m` is 0.0, the offset of the Desk point that E0-A used. The 0.06 was the tested fingertip offset, now in `fingertip_offset_tested_m`. θ, θ_sq, g and s2 do not change.
+
+**Position A2.** E0-A was at A. A short calibration at A2 before the counted E2 runs is one option: 30–40 normal random moves, analysed in the same way. The other option is the check of the first sensor check (about 95% of the command errors below θ in the first normal episodes). The user decides.
+
+**Next step:** a dry run of `e2_episode.py` with the real model (no motion), to time one sensor read on the laptop GPU.
+

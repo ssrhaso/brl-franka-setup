@@ -13,6 +13,7 @@ the open points in loh/README_ROBOT.md ("Proposed answers"):
      at the applied action; history 1; Adam 40 steps, lr 0.004; clamp 0.075 m; 9 starts; L1 error). Write gate:
      err_a < theta, or err_a < 3 theta and err_a < 0.25 err_c. Covariance: as cov_v of loh_ref/sensor.py on the
      squared-error residual over x, y and z, s_z = theta_sq / D, D = 256 x 1408; the (x, y) block is kept.
+     The covariance runs in fp32 (8 Dec check: bf16 loses the 0.5 mm differences).
   5. Clip. No clip in the fits. In planning each mapped x and y value is clipped at 0.05 m (vjepa_planner.map_actions).
   6. Gain. One scalar gain g (the frame angle of the model stays in the readings).
   7. Memory. One load of the weights: the sensor uses the planner's predictor and the planner's tokens.
@@ -61,6 +62,10 @@ class VJepaSensor:
         from vjepa_adapter import VJepaAC, TOKENS, DIM
         ac = VJepaAC.__new__(VJepaAC)                        # proposal 7: share the planner's weights
         ac.torch, ac.device, ac.amp, ac.predictor = torch, torch.device(planner.dev), torch.bfloat16, planner.predictor
+        # As VJepaAC (and the E0-A analysis): the weights take no gradient. Without this, each inversion also computes
+        # and keeps a gradient for all 305M predictor weights (about 1.2 GB more GPU memory, and slower). The
+        # readings do not change: the gradient on the action is the same.
+        planner.predictor.requires_grad_(False)
         self.ac, self.torch = ac, torch
         self.theta, self.s_z = float(theta), float(theta_sq) / (TOKENS * DIM)
 
@@ -92,9 +97,16 @@ class VJepaSensor:
                 a = np.r_[vv * BOX, a_best[3:]]
                 rows.append(a)
         acts = ac.tensor(np.asarray(rows))
-        with torch.no_grad():
-            p = ac.predict(z.repeat(6, 1, 1)[:, None], acts[:, None], st.repeat(6, 1)[:, None])[:, 0]
-            r = ((p - zn).flatten(1) / math.sqrt(zn[0].numel())).double()
+        # fp32, not bf16: a step of 0.01 box units is 0.5 mm, and under bf16 autocast its effect is lost in rounding.
+        # Check on 12 E0-A moves (8 Dec, LOG.md): with bf16, tr C was 6-17 times too small and the axis ratio 1.4-2.7
+        # (fp32: 6-27). The inversion itself stays in bf16, as in the E0-A analysis.
+        ac.amp = None
+        try:
+            with torch.no_grad():
+                p = ac.predict(z.repeat(6, 1, 1)[:, None], acts[:, None], st.repeat(6, 1)[:, None])[:, 0]
+                r = ((p - zn).flatten(1) / math.sqrt(zn[0].numel())).double()
+        finally:
+            ac.amp = torch.bfloat16
         J = (r[:3] - r[3:]) / (2 * FD_STEP)                          # [3, D]
         H = (J @ J.T).cpu().numpy() + self.s_z * np.eye(3)
         return self.s_z * np.linalg.inv(H)
