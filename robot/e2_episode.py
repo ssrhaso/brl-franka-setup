@@ -124,6 +124,10 @@ def main(argv=None):
     for key in ("theta", "theta_sq", "gain", "s2"):
         if key not in cal:
             raise SystemExit(f"--calib has no {key}. Nothing moved.")
+    tips = {"desk": 0.0, "fingertip": 0.06}         # the state point of the E0-A analysis must be the state point here
+    if not a.mock and cal.get("tool_point") in tips and abs(tips[cal["tool_point"]] - a.tip_offset) > 1e-6:
+        raise SystemExit(f"--calib was made at the {cal['tool_point']} tool point ({tips[cal['tool_point']]} m), "
+                         f"but --tip-offset is {a.tip_offset} m. Nothing moved.")
 
     (out / "img").mkdir(parents=True, exist_ok=True)
     meta_path = out / "meta.json"

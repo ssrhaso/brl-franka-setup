@@ -261,3 +261,28 @@ Notes on the data (reported only; the rule uses all moves):
 - Camera distance (a known limit): the ZED is about 1 m from the work area. In the 256 x 256 model input, a 5 cm hand move is about 5 px. The planner check (5 of 5) and the pilot (3 moves) show that this is enough for reaching. If E1 normal is below 7 of 10, check the camera distance first.
 - **Decision of the user (8 Dec):** E2 stays as planned (reach to the goal images, turned controller, frozen against LoH). E3 becomes pick and place with the turned controller, frozen against LoH (not only a demo). E3 needs its own design in TEST_DESIGN.md before any run: the task, sub-goal images for each stage (record them with `pick_place.py`), the number of episodes and the rule.
 
+
+## 8 Dec 2026 (off the arm): E2 sensor checked against the E0-A analysis
+
+`robot/loh_robot.py` (`VJepaSensor`, `RobotLoH`) and `robot/e2_episode.py` at 2efe578, read line by line against the E0-A analysis and loh/README_ROBOT.md.
+
+| Part | E2 code | Result |
+|---|---|---|
+| Tokens | `planner.encode` (planner preprocessing, bf16); the sensor casts them to float32 (exact) | Same |
+| Tokens before and after | the tokens of the plan of the move, and of the next plan | Same as E0 (image after the arm is still) |
+| State | `state_of(pose before, gripper 0, --tip-offset)` | Same if `--tip-offset` is 0 (see 1) |
+| Rotation and gripper | rotation R1 R0ᵀ from `O_T_EE`, gripper 0 | Same as `poses_to_diff`, if E0 ran with the default `--gripper 0` of e0_capture.py (check `meta.json`) |
+| Inversion | `VJepaAC.invert`, 40 steps, lr 0.004, clamp 0.075 m, xyz free, z start 0 | Same |
+| 9 starts | turns 0, +45, −45, +90, −90, 180; (−x, y); (x, −y); zero | Same, same order |
+| Error of the command | `step_error` of the command x, y, z with the applied rotation and gripper | Same definition as θ |
+| Write gate | err_a < θ, or err_a < 3θ and err_a < 0.25 err_c | Same |
+| Covariance | central differences 0.01 box units on x, y, z; residual / √D; s_z = θ_sq / D; (x, y) block | Same as `cov_v` of loh_ref/sensor.py |
+| eff, cov | 5 × reading (x, y) / g; B C Bᵀ / g², B = diag(0.25) | Same as proposed answer 2 |
+
+The sensor matches the analysis. Notes:
+
+1. **Tool point.** `calib/e0a.json` says `"tool_point": "desk"`, but `tip_offset_m` and `settings.tip_offset` are 0.06 (the fingertip offset). The E0-A entry above confirms the Desk point (0.3462 against 0.3463). E2 must run with `--tip-offset 0` (the default). Fix: `e2_episode.py` now refuses to start when the `tool_point` of the calibration and `--tip-offset` do not agree. Correct `tip_offset_m` in the JSON to 0.0, or rename it to the offset that was compared.
+2. **Covariance in bf16.** The predictor runs under bf16 autocast. A step of 0.01 box units is 0.5 mm, so the token change can be close to the bf16 rounding. This can make the Jacobian noisy and C too small. Not a change to E0-A. Check before E2: on 5 E0 moves, compare C at step 0.01 and 0.05, and with autocast off. If they differ by more than 20%, compute C with autocast off.
+3. **Position A2.** E0-A was at position A; E2 runs at A2 (camera nudged 3 to 5 px after the resize, darker light). θ can be different there. Check in the first E2 normal episodes that about 95% of the command errors are below θ.
+
+**Next step:** the check of note 2 on the GPU, then E2.
