@@ -53,6 +53,30 @@ def preprocess(rgb: np.ndarray):
     return torch.from_numpy(a.transpose(2, 0, 1).astype(np.float32))
 
 
+BLOCK = 5                                      # loh: one move of the arm is one block of 5 control steps
+
+
+def map_actions(actions, hand, prev_xy):
+    """E2 (LoH; loh_ref/method.py, Controller.map_actions): the x and y of each candidate action [B, T, 7] become the
+    block mean of what the hand (M, b, d) applies: ((5 - d) clip(M c + b / 5) + d clip(M c_prev + b / 5)) / 5, each
+    value clipped at the planner box (0.05 m). c_prev is the action before (prev_xy for the first one). z, rotation
+    and gripper do not change."""
+    import torch
+    M, b, d = hand
+    c = actions[..., :2].float()
+    Mt = torch.as_tensor(np.asarray(M, np.float32).reshape(2, 2), device=c.device)
+    bt = torch.as_tensor(np.asarray(b, np.float32).reshape(2), device=c.device)
+    cur = (c @ Mt.T + bt / BLOCK).clamp(-MAXNORM, MAXNORM)
+    if int(d):
+        p0 = torch.as_tensor(np.asarray(prev_xy, np.float32).reshape(2), device=c.device)
+        prev = torch.cat([p0.expand(c.shape[0], 1, 2), c[:, :-1]], 1)
+        old = (prev @ Mt.T + bt / BLOCK).clamp(-MAXNORM, MAXNORM)
+        cur = ((BLOCK - int(d)) * cur + int(d) * old) / BLOCK
+    out = actions.clone()
+    out[..., :2] = cur.to(actions.dtype)
+    return out
+
+
 class Planner:
     def __init__(self, samples: int = 800, steps: int = 10, seed: int = 0, tip_offset: float = 0.0,
                  dev: str = "cuda:0"):
@@ -65,6 +89,10 @@ class Planner:
         self.torch, self.F, self.cem, self.compute_new_pose = torch, F, cem, compute_new_pose
         self.samples, self.steps, self.seed, self.tip_offset, self.dev = samples, steps, seed, tip_offset, dev
         self.xy_map = None
+        self.hand = None              # E2 (LoH): (M [2, 2], b [2], d) of the chosen hand, or None (the model as it is)
+        self.prev_xy = np.zeros(2)    # E2: the x, y of the last executed command (m), for the delay of the hand
+        self.last_z = None            # the tokens of the last plan [1, 1, 256, 1408] (the sensor of LoH reuses them)
+        self.last_state = None
         t0 = time.time()
         encoder, predictor = backbones._make_vjepa2_ac_model(pretrained=False)
         sd = torch.load(CKPT, map_location="cpu", weights_only=True)
@@ -96,6 +124,8 @@ class Planner:
             m = torch.as_tensor(np.asarray(self.xy_map, np.float32), device=actions.device)
             actions = actions.clone()
             actions[..., :2] = (actions[..., :2].float() @ m.T).to(actions.dtype)
+        if self.hand is not None:                          # E2 (LoH): the block mean of what the hand applies
+            actions = map_actions(actions, self.hand, self.prev_xy)
         B, T, N, D = reps.size()
         reps = reps.flatten(1, 2)
         outs = []
@@ -111,15 +141,24 @@ class Planner:
         return torch.cat([torch.mean(torch.abs(x[i:i + 50].float() - y[i:i + 50].float()), dim=-1)
                           for i in range(0, x.size(0), 50)])
 
-    def plan(self, rgb, pose16, goal: dict, gripper: float = 0.0):
-        """-> (action [7], seconds). The seed of plan n is seed + n (repeatable for a whole session)."""
+    def encode(self, rgb):
+        """The tokens of an image [1, 1, 256, 1408] (bf16), as plan() computes them."""
+        torch = self.torch
+        with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+            return self._encode(rgb).detach()
+
+    def plan(self, rgb, pose16, goal: dict, gripper: float = 0.0, z_now=None):
+        """-> (action [7], seconds). The seed of plan n is seed + n (repeatable for a whole session).
+        z_now: the tokens of rgb if they are already computed (E2), else plan() encodes rgb."""
         torch = self.torch
         torch.manual_seed(self.seed + self.n_plans)
         self.n_plans += 1
         s = state_of(pose16, gripper, self.tip_offset)
         t0 = time.time()
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-            z_now = self._encode(rgb)
+            if z_now is None:
+                z_now = self._encode(rgb)
+            self.last_z, self.last_state = z_now.detach(), s.copy()
             s_now = torch.tensor(s, dtype=torch.float32, device=self.dev)[None, None]
             act = self.cem(context_frame=z_now, context_pose=s_now, goal_frame=goal["z"],
                            world_model=self._step_predictor, rollout=1, samples=self.samples,
@@ -138,14 +177,23 @@ class MockPlanner:
         self.noise = noise
         self.rng = np.random.default_rng(seed)
         self.xy_map = None
+        self.hand = None
+        self.prev_xy = np.zeros(2)
         self.load_s = 0.0
 
     def goal(self, rgb, position=None) -> dict:
         return dict(z=None, position=np.asarray(position, np.float64))
 
-    def plan(self, rgb, pose16, goal: dict, gripper: float = 0.0):
+    def encode(self, rgb):
+        return None
+
+    def plan(self, rgb, pose16, goal: dict, gripper: float = 0.0, z_now=None):
         p = state_of(pose16, gripper, self.tip_offset)[:3]
         d = goal["position"] - p
+        if getattr(self, "hand", None) is not None:          # E2 mock: the command whose mapped move points at the goal
+            M = np.asarray(self.hand[0], np.float64).reshape(2, 2)
+            if abs(np.linalg.det(M)) > 1e-6:
+                d[:2] = np.linalg.solve(M, d[:2])
         c, s = math.cos(self.err), math.sin(self.err)
         d[:2] = np.array([[c, -s], [s, c]]) @ d[:2]
         d = d + self.noise * self.rng.standard_normal(3)
