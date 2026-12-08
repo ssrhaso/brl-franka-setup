@@ -70,9 +70,9 @@ What this means for the robot:
 The frozen planner is the official vjepa2 planner (MODELS.md). LoH adds three small parts to it:
 
 1. **Sensor.** Invert the predictor on the tokens before and after each move (gradient descent on the action, 9 starts). E0 already needs this part.
-2. **Library.** The Explain and Remember stages. They are in the `loh` package of the companion repository `ssrhaso/library-of-hands` (numpy and torch only). It is private for now: to clone it, the user must log in to GitHub on the laptop (`gh auth login`).
+2. **Library.** The Explain and Remember stages. They are in the `loh` package of the companion repository `ssrhaso/library-of-hands` (numpy and torch only). A copy is in [loh/](loh/) (unchanged; source commit and API in [loh/README_ROBOT.md](loh/README_ROBOT.md)).
 3. **Plan through the map.** In `cem`, the samples are commands. Pass their x and y through the chosen map before the predictor call. Send the command itself (not the mapped action) to the arm.
 
-The `loh` package follows the interface of LeWM (`action_encoder`, `predict`), so V-JEPA 2-AC needs an adapter. The project's private code has one for the official model (load, encode, predict, invert). Ask the user for it before you write a new one.
+The `loh` package follows the interface of LeWM (`action_encoder`, `predict`), so V-JEPA 2-AC needs an adapter. The adapter of the project code for the official model (load, encode, predict, invert) is in [robot/vjepa_adapter.py](robot/vjepa_adapter.py). The glue between the two is not written yet (loh/README_ROBOT.md, "Open points").
 
 E1 needs no LoH code. E0 needs only the sensor. E2 needs all three parts.
