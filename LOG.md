@@ -350,3 +350,17 @@ Decisions of the user ("defaults"):
 2. Position A2: no new calibration. Check in the first normal E2 episodes that about 95% of the command errors are below θ.
 
 **Next step:** E2 pilot in `--step` mode into `~/e2/pilot` (2 episodes, not counted).
+
+## 8 Dec 2026: E2 pilot (not counted), `~/e2/pilot`
+
+Goal 0, turned controller, `--episodes 2` (the first try in `--step` mode was stopped by the user after 1 move and run again without `--step`).
+
+| Arm | Result | Distance to goal (cm) |
+|---|---|---|
+| Frozen | fail, 12 moves | 18.9 → 37.7 |
+| LoH | success, 5 moves | 19.0 → 20.3 → 15.1 → 10.7 → 5.9 → <5 |
+
+- LoH read the first move and chose a new hand with a turn of 90.6 degrees (gain 1.62). The angle stayed at 84-91 degrees. All readings were written (err_a 0.33-0.35, below θ 0.373).
+- Plan time 70 s on the laptop GPU.
+
+**Next step:** E2 counted, `--out ~/e2/A2`, in sessions (the runner resumes).
