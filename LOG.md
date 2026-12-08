@@ -364,3 +364,12 @@ Goal 0, turned controller, `--episodes 2` (the first try in `--step` mode was st
 - Plan time 70 s on the laptop GPU.
 
 **Next step:** E2 counted, `--out ~/e2/A2`, in sessions (the runner resumes).
+
+## 8 Dec 2026: E2 counted started, then stopped (user had to leave)
+
+`e2_episode.py --goals ~/goals/A2 --out ~/e2/A2 --calib ../calib/e0a.json --episodes 10` started at 17:52 and was stopped with Ctrl+C during episode 0. No episode is finished. The stopped episode is "aborted" and runs again at the next start.
+
+**Next session:**
+1. Start the robot (Desk, unlock joints, FCI on, blue lights). Check the blocks against the goal images of `~/goals/A2`.
+2. Run the same command again from `robot/`. It moves home first and resumes at episode 0.
+3. 90 episodes, about 18-20 h in total. Sessions of 10 episodes take about 2.5-3 h.
