@@ -1,0 +1,58 @@
+{
+ "theta": 0.37335201948881147,
+ "theta_sq": 0.43200399577617643,
+ "gain": 0.6196505252411041,
+ "s2": 0.04010225865716482,
+ "r2": 0.6654259931449189,
+ "r2_passed": true,
+ "r2_rule": "sensor R^2 (reading against applied action, normal moves) >= 0.5",
+ "frame_angle_deg": 15.555804768893545,
+ "hand_angle_normal_deg": 15.606226471845849,
+ "turn_change_deg": 87.58712164775073,
+ "n_moves": 150,
+ "n_normal": 120,
+ "n_turned": 30,
+ "tool_point": "desk",
+ "tip_offset_m": 0.06,
+ "theta_applied": 0.3733396574854851,
+ "r2_command": 0.735656200068656,
+ "gain_applied": 0.6119349415799643,
+ "data": "A_2026-12-07",
+ "definitions": {
+  "theta": "95th percentile, normal moves, of the L1 one-step error (mean over 256 tokens x 1408 values) of the command: its x, y and z, with rotation and gripper of the applied action",
+  "theta_sq": "the same with the squared error",
+  "gain": "full 2 x 2 least squares, command (x, y) -> reading (x, y), normal moves; the gain of its turn-and-gain part",
+  "s2": "mean squared norm of 5 x the command (x, y), normal moves",
+  "r2": "the E0-A gate: rotgain fit, reading against the applied action, normal moves"
+ },
+ "settings": {
+  "tip_offset": 0.06,
+  "iters": 40,
+  "lr": 0.004,
+  "bound": 0.075,
+  "starts": 9,
+  "preprocess": "planner",
+  "dtype": "bf16",
+  "error": "L1 mean over 256 tokens x 1408 values",
+  "inversion": "VJepaAC.invert: xyz free, rotation and gripper of the applied action, history 1",
+  "gpu": "NVIDIA A100 80GB PCIe",
+  "vjepa2_commit": "204698b",
+  "code": {
+   "robot_e0.py": "d63e80bf9283fb38",
+   "model.py": "7481440ae5d28f2e"
+  },
+  "time": "2026-12-08 13:39:08"
+ },
+ "code": {
+  "analysis": "project code memwm/vjepa/robot_e0.py (not yet committed), sha256 of the file as run: d63e80bf9283fb38",
+  "adapter": "robot/vjepa_adapter.py of this repository (3c0d7db; project commit 043ca15); sha256 of the project file as run: 7481440ae5d28f2e",
+  "vjepa2": "official release, commit 204698b",
+  "readme": "loh/README_ROBOT.md at ab73190 (the E0-A analysis and the proposed answers)"
+ },
+ "notes": {
+  "before_chair": "normal moves 0-99 only (a chair entered the lower left near move 100): r2 0.672, theta 0.3734, gain 0.635, frame angle 18.1 deg; moves 100-119: frame angle 0.7 deg (20 moves). Reported only",
+  "camera_shift": "moves 121-122 (cable pull) are turned moves; without moves 120-122 the turned hand angle is 106.7 deg (27 moves). Reported only",
+  "full_map": "full map of the normal moves (reading against applied): 15.0 deg, gain 0.621, axis ratio 1.94, r2 0.736"
+ },
+ "run_window": "2026-12-08 13:36-13:56, one A100 (bf16)"
+}

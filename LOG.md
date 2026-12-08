@@ -218,3 +218,39 @@ Changes since the last session (made off the arm, on the project laptop):
 
 **Next step:** E1, in the order of [robot/README.md](robot/README.md), "Step E1": build `move_to_q`, check the home pose and the scene, the dry run, the pilot in `--step` mode (not counted), then E1-ctrl. The E0-A analysis runs on the project laptop at the same time; E2 waits for it.
 
+## 8 Dec 2026 (off the arm): E0-A analysis (pass)
+
+Rule (fixed on 7 Dec): sensor R² of 0.5 or more with the normal controller. Report the angle of the map and its change with the turned controller.
+
+- Data: `~/e0/A_2026-12-07` from `brl_2026-12-07.tar` (150 moves: 120 normal, 30 turned).
+- Run on the project GPU cluster, one A100 in bf16, 13:36 to 13:56.
+- Settings as in [loh/README_ROBOT.md](loh/README_ROBOT.md), "E0-A analysis":
+  - the planner's preprocessing (checked: the same values as `robot/vjepa_planner.py` on an E0 image);
+  - `VJepaAC.invert`: xyz free, 40 steps, learning rate 0.004, clamp 0.075 m, 9 starts;
+  - L1 error.
+- Calibration for E2: [calib/e0a.json](calib/e0a.json). The file also has the code versions.
+
+| Item | Value |
+|---|---|
+| **Gate: sensor R² (reading against the applied action, normal moves)** | **0.665: pass** (bar 0.5) |
+| Frame angle of the model (normal moves) | 15.6 degrees |
+| Hand angle: normal / turned controller | 15.6 / 103.2 degrees |
+| Change of the angle with the turned controller (expected about +90) | +87.6 degrees |
+| Turned controller read against the normal map | 90.3 degrees, gain 1.22 |
+| θ: L1 error of the command, 95th percentile, normal moves | 0.3734 |
+| θ_sq: the same with the squared error | 0.4320 |
+| g: full map from command to reading, normal moves, turn-and-gain part (R² 0.736) | 0.620 |
+| s2: mean squared norm of 5 × the command (x, y), normal moves | 0.0401 |
+| Tool point (lower one-step error) | Desk tool point (0.3462 against 0.3463 at the fingertip: no real difference) |
+| Readings below θ | 97% |
+| Moves where the applied action beats no action | 77% |
+
+Notes on the data (reported only; the rule uses all moves):
+
+- **Chair** (lower left, from about move 100). With the normal moves 0–99 only: R² 0.672, θ 0.3734, g 0.635. The frame angle is 18.1 degrees on moves 0–99 and 0.7 degrees on moves 100–119 (only 20 moves).
+- **Camera shift** at moves 121–122. These are turned moves. Without moves 120–122, the turned hand angle is 106.7 degrees (27 moves).
+- **Frame of the model.** The full map of the normal moves is not a pure turn: axis ratio 1.94. LoH uses one scalar gain (proposed answer 6). In RoboCasa, an axis ratio of 2–3 made LoH fail on JEPA-WM with one scalar gain. Watch this in E2.
+- **E2 sensor not checked.** `robot/loh_robot.py` (`VJepaSensor`) and `robot/e2_episode.py` are not in this repository yet.
+
+**Next step:** push `robot/loh_robot.py` and `robot/e2_episode.py`. Then the sensor is checked against this analysis before E2.
+
