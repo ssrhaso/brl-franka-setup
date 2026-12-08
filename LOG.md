@@ -336,3 +336,17 @@ Fixes in this commit:
 - At 13:44 an automatic Ubuntu update changed the NVIDIA driver from 580.173 to 580.196 (the module was built by DKMS). E1 kept running, because its process had the old libraries loaded. After E1, CUDA was not available ("Driver/library version mismatch") until a restart. The automatic update was not caused by us. Ask the BRL technician whether to hold the NVIDIA packages during experiments.
 
 **Next step:** restart the laptop, then a dry run of `e2_episode.py` with the real model (no motion), to time one sensor read.
+
+## 8 Dec 2026: E2 sensor timed on the laptop GPU; decisions before the E2 pilot
+
+After the restart: driver 580.196.07, CUDA available. Real `VJepaSensor` on 8 E0-A moves (4 normal, 4 turned), RTX 5070 Ti, no arm:
+
+- One read: 31 s (9 starts x 40 iterations, plus the fp32 covariance). GPU peak 4.1 GB.
+- err_a 0.33-0.39 (θ 0.373). Normal readings are about 0.6 of the command (gain 0.62). Turned readings follow the turned move; 1 of 4 had the wrong sign in y.
+- An LoH move takes about 105 s (plan 72 s + read 31 s), frozen 78 s. Full E2: about 18-20 h, over several sessions (the runner resumes).
+
+Decisions of the user ("defaults"):
+1. Gain: one scalar gain for both directions, as designed (axis ratio 1.94 is accepted as a known limit).
+2. Position A2: no new calibration. Check in the first normal E2 episodes that about 95% of the command errors are below θ.
+
+**Next step:** E2 pilot in `--step` mode into `~/e2/pilot` (2 episodes, not counted).
