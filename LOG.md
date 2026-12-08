@@ -254,3 +254,9 @@ Notes on the data (reported only; the rule uses all moves):
 
 **Next step:** push `robot/loh_robot.py` and `robot/e2_episode.py`. Then the sensor is checked against this analysis before E2.
 
+## 8 Dec 2026: E1 at position A2
+
+- At the start: the hand was 14 mm and 2.1 degrees from home (it moved overnight); `move_to_q` to the home `Q` put it back (0.2 mm, 0.36 degrees). The ZED view had moved 14 to 24 px in x from Goals A (the tripod was nudged), and the light was darker (mean 108, was 124).
+- As TEST_DESIGN.md says for a scene that cannot be put back: Goals again at the same home into `~/goals/A2` (same seed, same 5 offsets; each goal within 0.02 cm; only the blue cube on the table). E1 uses `~/goals/A2` and writes to `~/e1/A2`. E0-A stays at position A (the views differ by about 3 to 5 px after the resize to 256 x 256).
+- Camera distance (a known limit): the ZED is about 1 m from the work area. In the 256 x 256 model input, a 5 cm hand move is about 5 px. The planner check (5 of 5) and the pilot (3 moves) show that this is enough for reaching. If E1 normal is below 7 of 10, check the camera distance first.
+
