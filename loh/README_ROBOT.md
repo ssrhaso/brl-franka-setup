@@ -1,6 +1,6 @@
 # The LoH code on the robot
 
-This folder is a copy of the `loh` package, for the E2 test on the Franka arm. Read [LOH.md](../LOH.md) first for the method.
+This folder is a copy of the `loh` package, for the E2 test on the Franka arm. Read [LOH.md](../LOH.md) first for the method. The RoboCasa glue of the paper is in [loh_ref/](../loh_ref/), for reference.
 
 ## Sources
 
@@ -52,7 +52,7 @@ The model interface of `loh` is that of LeWM, on flat latent vectors:
 - `model.action_encoder(a [S, T, A]) -> [S, T, E]`
 - `model.predict(z [S, T, D], e [S, T, E]) -> [S, T, D]`
 
-`a` is one normalised block of 5 control steps (A = 5 r). `robot/vjepa_adapter.py` does not have this interface. Its calls are `encode(frames)`, `predict(z, actions, states)`, `step_error(...)` and `invert(...)`, on 256 tokens of 1408 values. E2 needs a small glue layer (see "Open points").
+`a` is one normalised block of 5 control steps (A = 5 r). `robot/vjepa_adapter.py` does not have this interface. Its calls are `encode(frames)`, `predict(z, actions, states)`, `step_error(...)` and `invert(...)`, on 256 tokens of 1408 values. E2 needs a small glue layer, and for V-JEPA 2-AC it uses `loh.Library` directly, not `LoH` (see "Proposed answers", 1).
 
 ## The paper constants in the code
 
@@ -72,22 +72,47 @@ The model interface of `loh` is that of LeWM, on flat latent vectors:
 | Floor | A map with smallest singular value below 0.2 is not used and not stored | `library.py` |
 | Clip model | Only with `clip=True`: the actuator clips each applied raw value to [−1, 1] | `maps.py` |
 
-## Values from robot calibration (E0-A)
+## E0-A analysis: who, when and how
 
-| Value | Use | Source |
+| Item | Value |
+|---|---|
+| Who | The project agent on the user's own laptop. The analysis code is private (`memwm/vjepa/robot_e0.py`) and runs as one GPU job on the project cluster, with the official checkpoint |
+| When | When the E0-A folder (`moves.jsonl`, `meta.json`, `img/`) reaches the user's laptop (USB). The job limit is 1.5 h. E2 cannot start before the result |
+| Output | `calib/e0a.json` in this repository for E2, and an entry in LOG.md: θ, θ_sq, g, R², s2, the tool point, the frame angle of the model and the angle change with the turned controller |
+
+How the analysis reads a move. E2 must use the same sensor.
+
+| Part | Setting |
+|---|---|
+| Tokens | The planner's preprocessing (`robot/vjepa_planner.py`: centre crop, PIL bicubic resize, encoder in bf16). Today the analysis uses the bilinear resize of the adapter. The project agent changes it to the planner's before the run, so that θ has the units of E2 |
+| Inversion | `VJepaAC.invert` of `robot/vjepa_adapter.py`: x, y and z free; rotation and gripper fixed at the applied action of the move (from `O_T_EE` before and after); history 1; Adam, 40 steps, learning rate 0.004; each xyz value clamped to ±0.075 m; the best of 9 starts. These are the settings of the paper's V-JEPA 2-AC sensor check on DROID data |
+| Starts | The command (x, y) turned by 0, +45, −45, +90, −90 and 180 degrees, mirrored in x, mirrored and turned by 180 degrees, and zero. The z start is 0 |
+| Error | L1: the mean of \|prediction − image tokens after the move\| over the 256 tokens and 1408 values (`VJepaAC.step_error`). This is the distance of the official planner |
+| State | [x, y, z, Euler xyz, gripper] of the pose before the move, at the tool point that E0-A chooses (the Desk tool point or the fingertip, 6 cm lower) |
+
+The values for E2. The definitions follow the `Calib` arm of `loh_ref/method.py`.
+
+| Value | Definition | Use in E2 |
 |---|---|---|
-| θ | `threshold` of `LoH`; the replan rule | E0-A analysis, normal moves |
-| g | `gain` of `LoH` | E0-A analysis, sensor gain |
-| R² | Gate only (0.5 or more). It is not an input of `LoH` | E0-A analysis |
+| θ | The 95th percentile of the L1 error of the command (its x, y and z; rotation and gripper as in the inversion), normal moves | Write gate and replan rule |
+| θ_sq | The same percentile with the squared error | s_z = θ_sq / D in the Laplace covariance |
+| g | The full 2 × 2 least-squares map from the command (x, y) to the reading (x, y), normal moves; the gain of its turn-and-gain part | eff = 5 × reading / g |
+| R² | As fixed for E0-A: reading against the applied action, normal moves | Gate only (0.5 or more) |
+| s2 | The mean squared norm of 5 × the command (x, y), normal moves | `loh.Prior(s2)` |
 
-The E0-A analysis runs on the project GPU cluster from the E0 recording. It reports θ, g, R², the frame angle of the model and the angle change with the turned controller.
+Today the analysis gives θ with the applied action, and it does not give θ_sq or s2. The project agent adds these before the run and reports both θ values.
 
-## Open points for E2 (decide and write in LOG.md before the counted runs)
+## Proposed answers to the open points (for the user's approval before E2)
 
-1. **Glue.** The RoboCasa test of the paper used its own glue between `loh` and V-JEPA 2-AC (private `ssrhaso/loh-robocasa`, commit `9ab1abe`, `loh_rcasa/method.py` and `loh_rcasa/sensor.py`). Each model step was one block of 5 equal commands, and the library read the block sums.
-2. **Block.** One robot move is one V-JEPA 2-AC step. The RoboCasa precedent: `cmd` = the command repeated 5 times, `eff` = 5 × the reading / g.
-3. **Scale.** V-JEPA 2-AC has no action normaliser (commands in metres). `mean` and `std` must give normalised actions near 1 and a correct s2 for the map prior.
-4. **Same sensor as E0.** θ from E0 is the L1 error of `vjepa_adapter.py`. The E2 sensor must use the same error and the same inversion as E0, or θ has no meaning.
-5. **Clip.** A 90-degree turn keeps a command in the [−0.05, 0.05] m box. Proposal: `clip=False`.
-6. **Gain or frame.** The paper uses one scalar gain g. A full 2 × 2 frame from E0 is a proposal that is not decided.
-7. **Memory and images.** Load the V-JEPA 2-AC weights once and share them between the planner and the sensor. The adapter resizes with bilinear and the planner with PIL bicubic. Use one method for both.
+1. **Glue.** Write one small E2 class on the model of class `LoH` in `loh_ref/method.py`. Use `loh.Library(loh.Prior(s2), clip=False)` for the library. Do not use `loh.LoH` of `agents.py`, because it needs the LeWM interface.
+   - After each move, keep: the tokens before the move, the command, the previous command, the state, and the applied rotation and gripper.
+   - Before the next plan: read the move (its tokens after the move are the tokens of this plan), apply the write gate, add the reading, and call `lib.decide(data, start=seg0)`. If `change` is True, start the segment at `cut`.
+   - Plan through `M`, `b` and `d` of the result. Extend the planner hook `xy_map` (M only today) to the map of `map_actions` in `loh_ref/method.py`: the x and y of each candidate become ((5 − d) clip(M c + b / 5) + d clip(M c_prev + b / 5)) / 5. z, rotation and gripper do not change. Send the command itself to the arm.
+   - At the end of an episode, call `lib.end_episode(data, episode, cuts)`. Save `lib` with pickle after each episode.
+   - The planner must give the tokens that it computes at each plan.
+2. **Block.** One move is one block, as one model action was one block in RoboCasa. `cmd` = the command (x, y) repeated 5 times. `prev` = the previous command repeated 5 times (zeros at the start of an episode). `eff` = 5 × the reading (x, y) / g. `cov` = B C Bᵀ / g², with C the Laplace covariance in box units and B = diag(5 × 0.05). The 30 models do not change; a delay is then in fifths of a move. No constant changes.
+3. **Scale.** The model action has no normaliser: it is in metres (mean 0, std 1). The Laplace covariance works in box units (the action divided by 0.05 m), as `cov_v` in `loh_ref/sensor.py`. The map prior takes s2 from E0-A, as the precedent takes s2 from `calib.json`. Do not use `Prior.for_actions`.
+4. **Same sensor as E0.** Call `VJepaAC.invert` and `VJepaAC.step_error` with the E0-A settings above. Write gate as in the paper: keep a move if err_a < θ, or if err_a < 3θ and err_a < 0.25 × err_c (err_c: the L1 error of the command). Covariance: as `cov_v` in `loh_ref/sensor.py`, on the squared-error residual over the free x, y and z, with s_z = θ_sq / D and D = 256 × 1408; keep the (x, y) block.
+5. **Clip.** No clip in the fits: `clip=False`, as in the precedent. In planning, clip each mapped x and y value at 0.05 m, as `map_actions` clips at the controller limit. The arm side also limits each value to 5 cm.
+6. **Gain or frame.** One scalar gain g, as in the precedent and the paper. The frame angle of the model stays in the readings, so the library learns it as part of the hand. Do not use the full 2 × 2 frame.
+7. **Memory and images.** Load the weights once: the planner's. The sensor uses the planner's predictor and the tokens that the planner already computed. To call `VJepaAC.invert` with no second load, make the object with `VJepaAC.__new__` and set `torch`, `device`, `amp` (bf16) and `predictor` from the planner. E0-A and E2 use one preprocessing: the planner's.
