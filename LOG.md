@@ -396,3 +396,7 @@ Start: arm 23 cm from home after the shutdown; `move_to_q` home. ZED check again
 **E1 correction:** E1 turned has 9 finished episodes and 1 aborted (reflex, episode 19). The design runs an aborted episode again. Run `e1_episode.py --goals ~/goals/A2 --out ~/e1/A2 --e1` once to finish it (1 episode, about 15 min).
 
 **Next step:** the missing E1 episode, then E2 block 1 (normal), with the θ check of the A2 decision.
+
+## 9 Dec 2026: E1 complete
+
+The aborted episode 19 (turned, goal 4) was run again: fail, 12 moves, 23.8 cm at the end. E1 at A2: normal 10/10, turned 0/10 (plus 1 aborted attempt in the record). The pass rule is met.
