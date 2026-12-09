@@ -373,3 +373,26 @@ Goal 0, turned controller, `--episodes 2` (the first try in `--step` mode was st
 1. Start the robot (Desk, unlock joints, FCI on, blue lights). Check the blocks against the goal images of `~/goals/A2`.
 2. Run the same command again from `robot/`. It moves home first and resumes at episode 0.
 3. 90 episodes, about 18-20 h in total. Sessions of 10 episodes take about 2.5-3 h.
+
+## 9 Dec 2026: E2 counted, block 0 (turned), `~/e2/A2`
+
+Start: arm 23 cm from home after the shutdown; `move_to_q` home. ZED check against `~/goals/A2/img/home.png`: camera shift 4 px; the blue block was moved back by the user to within 2-3 px; brightness 130 (the same as the goal images). Only the blue block is on the table.
+
+`e2_episode.py --goals ~/goals/A2 --out ~/e2/A2 --calib ../calib/e0a.json --episodes 10`, 12:46-14:50.
+
+| Goal | Frozen | LoH |
+|---|---|---|
+| 0 | fail (12) | success (6) |
+| 1 | fail (12) | success (2) |
+| 2 | fail (12) | success (4) |
+| 3 | fail (12) | success (5) |
+| 4 | fail (12) | success (3) |
+| Total | 0/5 | 5/5 |
+
+- Frozen: 15 min per episode. LoH: 4-11 min.
+- From episode 3, LoH chose library entry 0 (the hand learnt in episode 1) at the start, with no change. Hand angle about 114 degrees, gain about 1.4 (90 degrees turn plus the frame angle of about 16 degrees of E0-A).
+- 10 of 90 E2 episodes done. Next block: normal controller.
+
+**E1 correction:** E1 turned has 9 finished episodes and 1 aborted (reflex, episode 19). The design runs an aborted episode again. Run `e1_episode.py --goals ~/goals/A2 --out ~/e1/A2 --e1` once to finish it (1 episode, about 15 min).
+
+**Next step:** the missing E1 episode, then E2 block 1 (normal), with the θ check of the A2 decision.
