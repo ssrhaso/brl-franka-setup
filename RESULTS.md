@@ -1,0 +1,51 @@
+# Results
+
+The results of the steps E0 to E3 on the BRL Panda, in the form for the paper. Update this file after each session. For the detail of each session, see [LOG.md](LOG.md). For the rules, see [TEST_DESIGN.md](TEST_DESIGN.md).
+
+Set-up: Franka Panda, Robotiq 2F gripper, ZED 2 camera at the side (position A2), frozen V-JEPA 2-AC (official weights, CEM 800 samples, 10 steps, horizon 1, at most 5 cm in each of x, y and z). Success: the hand within 5 cm of the goal, at most 12 moves. 5 goals, 12 to 19 cm from home. The turned controller turns each command by +90 degrees in our code.
+
+Last update: 9 Dec 2026 (E2: 10 of 90 episodes).
+
+## Table 1. Main results
+
+| Step | Question | Condition | n | Success | Moves (median) | Final distance, cm (median) |
+|---|---|---|---|---|---|---|
+| E0-A | Does the frozen predictor read the executed action? | 150 random moves (120 normal, 30 turned) | 150 | R² 0.665 (rule: 0.5 or more): pass | - | - |
+| E1 | Does the frozen planner fail when the controller changes? | Normal | 10 | 10/10 | 3 | 3.6 |
+| | | Turned | 10 | 0/10 | 12 (limit) | 31.4 |
+| E2, block 0 | Does LoH recover the success? | Turned, frozen | 5 | 0/5 | 12 (limit) | 35.1 |
+| | | Turned, LoH | 5 | 5/5 | 4 | 3.1 |
+
+Fisher exact test, one-sided: E1 normal against turned, p = 5×10⁻⁶; E2 frozen against LoH, p = 0.004.
+
+## Table 2. E2, block 0 (turned), by goal
+
+| Goal | Start, cm | Frozen: result, final cm, first-move angle error | LoH: result (moves), final cm, first-move angle error |
+|---|---|---|---|
+| 0 | 19.0 | fail, 37.3, 90° | success (6), 4.7, 90° (library empty) |
+| 1 | 12.2 | fail, 24.5, 147° | success (2), 3.1, 12° |
+| 2 | 18.7 | fail, 42.0, 169° | success (4), 2.7, 63° |
+| 3 | 18.2 | fail, 35.1, 127° | success (5), 3.8, 33° |
+| 4 | 14.5 | fail, 15.4, 98° | success (3), 2.5, 19° |
+
+Frozen and LoH alternate inside the block, on the same goal and the same scene.
+
+## Sensor and library
+
+- E0-A: θ (95th percentile of the command error, normal moves) 0.373; gain 0.62; the hand angle changes by 87.6 degrees with the turned controller; axis ratio of the full map 1.94 (accepted as a known limit, one scalar gain).
+- One sensor read on the laptop GPU: 31 s. One LoH move: about 105 s; one frozen move: about 78 s.
+- E2 pilot and block 0: LoH read a turn of 90.6 degrees after one move. From episode 3, it chose the stored hand at the start of each episode (library entry 0, no change). Stored hand: angle about 114 degrees (the 90 degree turn and the frame angle of about 16 degrees of E0-A), gain about 1.4.
+
+## Limits (state these in the paper)
+
+- E2 is at 10 of 90 episodes, all with the turned controller. The normal blocks (no harm, switch back) are not yet run.
+- One scene, one block, 5 fixed goals, one camera position. The goals repeat in each block.
+- θ and the gain come from E0-A at position A; E2 runs at A2. The θ check in the first normal E2 episodes is still to do.
+- E1 has 1 aborted attempt (joint-limit reflex), run again by the rule. The attempt stays in the record.
+
+## Still to do
+
+| Step | Status |
+|---|---|
+| E2, blocks 1 to 8 | 80 episodes, about 16 h |
+| E3, pick and place, frozen against LoH | Design to be written in TEST_DESIGN.md before any run |
