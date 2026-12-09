@@ -45,7 +45,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).
 
-After stage 6, follow the steps of [TEST_DESIGN.md](TEST_DESIGN.md). Next: the steps L, Goals and E0-A, in the order of [robot/README.md](robot/README.md).
+After stage 6, follow the steps of [TEST_DESIGN.md](TEST_DESIGN.md). Done: L, Goals, E0-A, E1 and E2 block 0. Next: E2 blocks 1 to 8, then E3. See [STATUS.md](STATUS.md).
 
 ## Safety
 

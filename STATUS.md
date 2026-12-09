@@ -52,17 +52,26 @@ Caution: the planner clips each xyz value at 5 cm. All five plans hit the clip o
 
 These demos test the arm, the gripper and the force guard. They do not test the model or LoH.
 
+### E0-A, E1 and E2 (sessions of 8 and 9 Dec 2026)
+
+| Step | Result |
+|---|---|
+| E0-A analysis | R² 0.665 (rule 0.5): pass. The hand angle changes by 87.6 degrees with the turned controller. θ 0.373, gain 0.62 (`calib/e0a.json`) |
+| E1 at A2 | Normal 10/10, turned 0/10: pass |
+| E2 pilot (not counted) | Turned, goal 0: frozen fail, LoH success in 5 moves |
+| E2 block 0 (turned) | Frozen 0/5, LoH 5/5. LoH reused the stored hand from episode 3 |
+
+The tables for the paper are in [RESULTS.md](RESULTS.md).
+
 ## 2. What is not yet shown
 
-The robot work must show the claim of LoH on a real arm:
-
-1. The frozen planner reaches goals with the normal controller (E1, normal).
-2. The frozen planner fails when the controller is turned by 90 degrees (E1, turned).
-3. LoH recovers the success on the turned controller (E2).
-
-None of these is done. E0-A gives the data for the sensor check of LoH, but the analysis is not done.
+1. LoH does no harm with the normal controller, and it switches back after a change (E2, normal blocks).
+2. The full E2 (90 episodes, 10 done).
+3. E3, pick and place.
 
 ## 3. Proposal
+
+Next (9 Dec): E2 blocks 1 to 8, in sessions of 10 episodes (`--episodes 10`, the runner resumes). Block 1 is normal: check there that about 95% of the command errors are below θ (the A2 decision). Write the E3 design while E2 runs. The table below is the older plan; steps 1 to 5 are done.
 
 | Order | Step | What | Time | Arm moves |
 |---|---|---|---|---|
