@@ -442,3 +442,9 @@ Same scene and camera as block 1 (no new check). About 13:40-15:25.
 - From 16:00 the wrist camera is recorded for demos (`robot/wrist_record.py`, `~/wrist/`). It is not a model input.
 
 E2: 30 of 90 episodes. **Next step:** block 3 (turned).
+
+## 10 Dec 2026: end of session
+
+- Block 3 not started (the user had to leave). E2 stays at 30 of 90.
+- New: `PROGRESS.md` (report for the demo), `figures/` (overview, distance curves, end frames, film strip) and `analysis/fig_*.py` (make the figures from the run data), `E3_DESIGN.md` (draft), `robot/wrist_record.py` (tested: 640x480, about 15 fps; 1 min recorded in `~/wrist/2026-12-10`).
+- The arm is at home. **Next step:** [NEXT_SESSION.md](NEXT_SESSION.md), blocks 3-5.

@@ -13,6 +13,8 @@ This repository holds notes and small check scripts only. It holds no passwords 
 | [CHECKLIST.md](CHECKLIST.md) | Start, shut-down and emergency-stop steps for each session at the arm |
 | [STATUS.md](STATUS.md) | What is tested, the results, and the proposed next steps |
 | [RESULTS.md](RESULTS.md) | The results of E0 to E3 in the form for the paper |
+| [PROGRESS.md](PROGRESS.md) | Short report with figures: what is done and what is next |
+| [E3_DESIGN.md](E3_DESIGN.md) | Draft design of E3 (pick and place), to be approved |
 | [LOG.md](LOG.md) | What happened in each session, and the next step |
 | [TEST_DESIGN.md](TEST_DESIGN.md) | The plan: decisions, the task and the steps S6, L, E0 to E3 with their rules |
 | [LOH.md](LOH.md) | The method under test (Library of Hands) and how it maps onto the robot |
@@ -45,7 +47,7 @@ This repository holds notes and small check scripts only. It holds no passwords 
 
 Each stage needs the stage before it. See [SETUP.md](SETUP.md).
 
-After stage 6, follow the steps of [TEST_DESIGN.md](TEST_DESIGN.md). Done: L, Goals, E0-A, E1 and E2 block 0. Next: E2 blocks 1 to 8, then E3. See [STATUS.md](STATUS.md).
+After stage 6, follow the steps of [TEST_DESIGN.md](TEST_DESIGN.md). Done: L, Goals, E0-A, E1 and E2 blocks 0-2. Next: E2 blocks 3 to 8 ([NEXT_SESSION.md](NEXT_SESSION.md)), then E3. See [STATUS.md](STATUS.md).
 
 ## Safety
 

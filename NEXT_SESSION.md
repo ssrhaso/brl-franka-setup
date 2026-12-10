@@ -1,26 +1,24 @@
-# Session plan, 10 Dec 2026
+# Session plan, 11 Dec 2026
 
 This plan follows [TEST_DESIGN.md](TEST_DESIGN.md) and changes no decision in it. The safety rules of [CLAUDE.md](CLAUDE.md) apply to each motion command.
 
-**State.** E0-A pass, E1 pass. E2: 10 of 90 episodes (block 0, turned: frozen 0/5, LoH 5/5). Blocks are numbered 0 to 8.
+**State.** E0-A pass, E1 pass. E2: 30 of 90 episodes (blocks 0-2: turned frozen 0/10, LoH 10/10; normal 5/5 both). The library `~/e2/A2/library.pkl` has entry 0 (turned) and entry 1 (normal).
 
-**Aim.** E2 blocks 1, 2 and 3 (normal, turned, turned): 30 episodes, about 2 h each block.
+**Aim.** E2 blocks 3, 4 and 5 (turned, normal, turned): 30 episodes, about 2 h each block (block 4 about 1.5 h).
 
 ## Steps
 
-1. **Records (no arm).** Run `git pull`. Count the finished episodes in `~/e2/A2/episodes.jsonl`. If there are more than 10, log the missing session first.
-2. **Start-up.** Start the robot (Desk, unlock the joints, FCI on, blue lights). Move home. Compare the ZED image with `~/goals/A2/img/home.png` (camera shift, blue block within 2–3 px, brightness about 130). Keep only the blue block on the table.
-3. **Block 1 (normal).** From `robot/`, the user runs:
-   `$PY e2_episode.py --goals ~/goals/A2 --out ~/e2/A2 --calib ../calib/e0a.json --episodes 10`
-4. **θ check (no arm).** In `~/e2/A2/loh.jsonl`, about 95% of the block 1 `err_a` values must be below θ (0.373). If not, stop, log the numbers and tell the user. Do not change θ or the gain.
-5. **Blocks 2 and 3 (turned).** Run the same command two times. In block 2, record the library entry that LoH chooses and the move at which it chooses it.
-6. **If time remains:** block 4 (normal), with the same command.
+1. **Records (no arm).** `git pull`. Count the finished episodes in `~/e2/A2/episodes.jsonl` (expected 30).
+2. **Start-up.** Start the robot (blue lights). Move home with `move_to_q`. Check the ZED image against `~/goals/A2/img/home.png`: camera shift under 5 px (ORB affine fit, as on 10 Dec), blue block within 5 px. Brightness is not a check (auto exposure).
+3. **Wrist video (no arm).** Start `robot/wrist_record.py` in the background (demo only).
+4. **Blocks 3, 4, 5.** From `robot/`: `~/venvs/vjepa/bin/python e2_episode.py --goals ~/goals/A2 --out ~/e2/A2 --calib ../calib/e0a.json --episodes 10`, once for each block.
+5. **After each block:** LOG.md, RESULTS.md, STATUS.md; run `analysis/fig_*.py`; one commit.
+6. **End:** copy `~/e2/A2` and `~/wrist` to Google Drive (tar). Push.
 
-## After each block
+## Also
 
-1. Add the table by goal, the times, the library choices and any aborted episode to LOG.md, RESULTS.md and STATUS.md.
-2. Copy `~/e2/A2` to a second place. The loan laptop holds the only copy.
-3. Commit and push when the user agrees. Do not add images.
+- The user to decide the open items of [E3_DESIGN.md](E3_DESIGN.md) (section 10).
+- Block 3 is the first turned block after a turned block: record whether LoH keeps entry 0 from the first move.
 
 ## Stop rules
 
@@ -29,10 +27,10 @@ This plan follows [TEST_DESIGN.md](TEST_DESIGN.md) and changes no decision in it
 | Two aborted episodes in a row | Stop. Check the home pose and the joint limits |
 | Corrupted ZED frames | Stop. Seat the cable directly in the laptop, then repeat the image check |
 | The scene or the camera moved | Stop. Restore it with `home.png` |
-| θ check fails | Stop before block 2 |
+| `nvidia-smi`: driver/library mismatch | Restart the laptop (automatic NVIDIA update) |
 
 ## Do not change
 
 - The planner (800 samples, 10 iterations, 12 moves, success within 5 cm) and the LoH constants.
 - `~/e2/A2/library.pkl`: it lives through all blocks.
-- Report all episodes, also the failed and aborted ones. Read rules P1-real and P2-real only when all 90 episodes are complete.
+- Report all episodes. Read rules P1-real and P2-real only when all 90 episodes are complete.
