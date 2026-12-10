@@ -4,7 +4,7 @@ The results of the steps E0 to E3 on the BRL Panda, in the form for the paper. U
 
 Set-up: Franka Panda, Robotiq 2F gripper, ZED 2 camera at the side (position A2), frozen V-JEPA 2-AC (official weights, CEM 800 samples, 10 steps, horizon 1, at most 5 cm in each of x, y and z). Success: the hand within 5 cm of the goal, at most 12 moves. 5 goals, 12 to 19 cm from home. The turned controller turns each command by +90 degrees in our code.
 
-Last update: 10 Dec 2026 (E2: 20 of 90 episodes).
+Last update: 10 Dec 2026 (E2: 30 of 90 episodes).
 
 ## Table 1. Main results
 
@@ -17,8 +17,12 @@ Last update: 10 Dec 2026 (E2: 20 of 90 episodes).
 | | | Turned, LoH | 5 | 5/5 | 4 | 3.1 |
 | E2, block 1 | Does LoH do harm, and does it switch back? | Normal, frozen | 5 | 5/5 | 3 | 2.8 |
 | | | Normal, LoH | 5 | 5/5 | 4 | 2.7 |
+| E2, block 2 | Does LoH recall the turned hand? | Turned, frozen | 5 | 0/5 | 12 (limit) | 38.6 |
+| | | Turned, LoH | 5 | 5/5 | 4 | 4.3 |
+| **E2 so far** | | **Turned: frozen / LoH** | 10 + 10 | **0/10 / 10/10** | | |
+| | | **Normal: frozen / LoH** | 5 + 5 | **5/5 / 5/5** | | |
 
-Fisher exact test, one-sided: E1 normal against turned, p = 5×10⁻⁶; E2 frozen against LoH, p = 0.004.
+Fisher exact test, one-sided: E1 normal against turned, p = 5×10⁻⁶; E2 turned so far, frozen 0/10 against LoH 10/10, p = 5×10⁻⁶. (The rules P1-real and P2-real of TEST_DESIGN.md are read only when all 90 episodes are done.)
 
 ## Table 2. E2, block 0 (turned), by goal
 
@@ -44,6 +48,18 @@ Frozen and LoH alternate inside the block, on the same goal and the same scene.
 
 Return to the normal controller: LoH started block 1 with the turned hand, read one move, and changed to a new hand (13 degrees). It stored the normal hand as library entry 1 and used it at the start of the later episodes.
 
+## Table 4. E2, block 2 (turned), by goal
+
+| Goal | Frozen: result, final cm, first-move angle error | LoH: result (moves), final cm, first-move angle error |
+|---|---|---|
+| 0 | fail, 39.1, 90° | success (5), 4.3, 85° |
+| 1 | fail, 23.3, 125° | success (2), 2.7, 4° |
+| 2 | fail, 38.6, 165° | success (4), 4.3, 88° |
+| 3 | fail, 40.1, 133° | success (4), 3.5, 25° |
+| 4 | fail, 24.9, 116° | success (2), 4.7, 1° |
+
+Recall: LoH started block 2 with the normal hand. After 2 moves it chose the stored turned hand (library entry 0, 113 degrees), and it kept it for the rest of the block.
+
 ## Sensor and library
 
 - E0-A: θ (95th percentile of the command error, normal moves) 0.373; gain 0.62; the hand angle changes by 87.6 degrees with the turned controller; axis ratio of the full map 1.94 (accepted as a known limit, one scalar gain).
@@ -52,7 +68,7 @@ Return to the normal controller: LoH started block 1 with the turned hand, read 
 
 ## Limits (state these in the paper)
 
-- E2 is at 20 of 90 episodes (1 turned block and 1 normal block).
+- E2 is at 30 of 90 episodes (blocks 0-2: turned, normal, turned).
 - One scene, one block, 5 fixed goals, one camera position. The goals repeat in each block.
 - θ and the gain come from E0-A at position A; E2 runs at A2. θ check in block 1: 19 of 20 readings below θ (95%): pass.
 - E1 has 1 aborted attempt (joint-limit reflex), run again by the rule. The attempt stays in the record.
@@ -61,5 +77,5 @@ Return to the normal controller: LoH started block 1 with the turned hand, read 
 
 | Step | Status |
 |---|---|
-| E2, blocks 2 to 8 | 70 episodes, about 14 h |
-| E3, pick and place, frozen against LoH | Design to be written in TEST_DESIGN.md before any run |
+| E2, blocks 3 to 8 | 60 episodes, about 12 h |
+| E3, pick and place, frozen against LoH | Draft design in [E3_DESIGN.md](E3_DESIGN.md), to be approved |

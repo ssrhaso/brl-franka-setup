@@ -61,13 +61,14 @@ These demos test the arm, the gripper and the force guard. They do not test the 
 | E2 pilot (not counted) | Turned, goal 0: frozen fail, LoH success in 5 moves |
 | E2 block 0 (turned) | Frozen 0/5, LoH 5/5. LoH reused the stored hand from episode 3 |
 | E2 block 1 (normal, 10 Dec) | Frozen 5/5, LoH 5/5. LoH changed back to a normal hand after one move. θ check pass (95%) |
+| E2 block 2 (turned, 10 Dec) | Frozen 0/5, LoH 5/5. LoH recalled the stored turned hand after 2 moves |
 
 The tables for the paper are in [RESULTS.md](RESULTS.md).
 
 ## 2. What is not yet shown
 
 1. The same over all 9 blocks (block 1 shows no harm and a switch back once).
-2. The full E2 (90 episodes, 20 done).
+2. The full E2 (90 episodes, 30 done).
 3. E3, pick and place.
 
 ## 3. Proposal

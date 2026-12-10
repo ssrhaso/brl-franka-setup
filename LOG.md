@@ -421,3 +421,24 @@ Start: arm 1.4 cm from home, `move_to_q` home. ZED check against `home.png` (ORB
 - No aborted episode.
 
 **Next step:** E2 block 2 (turned).
+
+## 10 Dec 2026: E2 block 2 (turned), `~/e2/A2`
+
+Same scene and camera as block 1 (no new check). About 13:40-15:25.
+
+| Goal | Frozen: result, final cm, first-move angle error | LoH: result (moves), final cm, first-move angle error |
+|---|---|---|
+| 0 | fail, 39.1, 90° | success (5), 4.3, 85° |
+| 1 | fail, 23.3, 125° | success (2), 2.7, 4° |
+| 2 | fail, 38.6, 165° | success (4), 4.3, 88° |
+| 3 | fail, 40.1, 133° | success (4), 3.5, 25° |
+| 4 | fail, 24.9, 116° | success (2), 4.7, 1° |
+| Total | 0/5 | 5/5 |
+
+- Return to the turned controller: episode 21 started with library entry 1 (the normal hand, 16 degrees). After move 1, LoH proposed a new hand (72 degrees); after move 2 it chose library entry 0 (the turned hand of block 0, 113 degrees, p 0.995). Episodes 23-29 started with entry 0 and kept it (angle 113-117 degrees, gain 1.32-1.52, p 0.64-1.0).
+- Episode 25 (goal 2): entry 0 at the start, but the first move was 88 degrees off; then success in 4 moves.
+- All readings written (err_a 0.32-0.36, below θ). No aborted episode.
+- Time: frozen 14.7-15.0 min, LoH 3.8-8.7 min.
+- From 16:00 the wrist camera is recorded for demos (`robot/wrist_record.py`, `~/wrist/`). It is not a model input.
+
+E2: 30 of 90 episodes. **Next step:** block 3 (turned).
