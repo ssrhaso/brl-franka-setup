@@ -400,3 +400,24 @@ Start: arm 23 cm from home after the shutdown; `move_to_q` home. ZED check again
 ## 9 Dec 2026: E1 complete
 
 The aborted episode 19 (turned, goal 4) was run again: fail, 12 moves, 23.8 cm at the end. E1 at A2: normal 10/10, turned 0/10 (plus 1 aborted attempt in the record). The pass rule is met.
+
+## 10 Dec 2026: E2 block 1 (normal), `~/e2/A2`
+
+Start: arm 1.4 cm from home, `move_to_q` home. ZED check against `home.png` (ORB features, affine fit): the camera had moved 11 px; the user turned the camera head back to 1 px, rotation 0.5 degrees. Blue block moved back to within 5 px. Brightness: the ZED uses auto exposure (EXPOSURE 67, GAIN 12, AEC_AGC on), so the mean brightness (101-130) changes with the camera and is no longer a check.
+
+`e2_episode.py ... --episodes 10`, about 12:18-13:38.
+
+| Goal | Frozen | LoH |
+|---|---|---|
+| 0 | success (3) | success (5) |
+| 1 | success (2) | success (2) |
+| 2 | success (5) | success (4) |
+| 3 | success (5) | success (6) |
+| 4 | success (3) | success (3) |
+| Total | 5/5, 18 moves | 5/5, 20 moves |
+
+- Return to the normal controller: episode 11 started with library entry 0 (the turned hand, 114 degrees, p 0.84). The first move was read, and LoH chose a new hand (13 degrees). At the end of the episode the library got entry 1 (the normal hand). Episodes 13-19 started with entry 1 (angle 13-33 degrees, gain 1.3-1.7). In episodes 15, 17 and 19 a new hand was proposed for 1-3 moves, then entry 1 again.
+- θ check (A2 decision): 19 of 20 block 1 readings have err_a below θ 0.373 (95%; max 0.382). Pass.
+- No aborted episode.
+
+**Next step:** E2 block 2 (turned).

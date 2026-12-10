@@ -4,7 +4,7 @@ The results of the steps E0 to E3 on the BRL Panda, in the form for the paper. U
 
 Set-up: Franka Panda, Robotiq 2F gripper, ZED 2 camera at the side (position A2), frozen V-JEPA 2-AC (official weights, CEM 800 samples, 10 steps, horizon 1, at most 5 cm in each of x, y and z). Success: the hand within 5 cm of the goal, at most 12 moves. 5 goals, 12 to 19 cm from home. The turned controller turns each command by +90 degrees in our code.
 
-Last update: 9 Dec 2026 (E2: 10 of 90 episodes).
+Last update: 10 Dec 2026 (E2: 20 of 90 episodes).
 
 ## Table 1. Main results
 
@@ -15,6 +15,8 @@ Last update: 9 Dec 2026 (E2: 10 of 90 episodes).
 | | | Turned | 10 | 0/10 | 12 (limit) | 31.4 |
 | E2, block 0 | Does LoH recover the success? | Turned, frozen | 5 | 0/5 | 12 (limit) | 35.1 |
 | | | Turned, LoH | 5 | 5/5 | 4 | 3.1 |
+| E2, block 1 | Does LoH do harm, and does it switch back? | Normal, frozen | 5 | 5/5 | 3 | 2.8 |
+| | | Normal, LoH | 5 | 5/5 | 4 | 2.7 |
 
 Fisher exact test, one-sided: E1 normal against turned, p = 5×10⁻⁶; E2 frozen against LoH, p = 0.004.
 
@@ -30,6 +32,18 @@ Fisher exact test, one-sided: E1 normal against turned, p = 5×10⁻⁶; E2 froz
 
 Frozen and LoH alternate inside the block, on the same goal and the same scene.
 
+## Table 3. E2, block 1 (normal), by goal
+
+| Goal | Frozen: result (moves), final cm | LoH: result (moves), final cm |
+|---|---|---|
+| 0 | success (3), 3.7 | success (5), 2.7 |
+| 1 | success (2), 2.8 | success (2), 2.8 |
+| 2 | success (5), 2.4 | success (4), 4.5 |
+| 3 | success (5), 4.6 | success (6), 2.1 |
+| 4 | success (3), 2.8 | success (3), 2.3 |
+
+Return to the normal controller: LoH started block 1 with the turned hand, read one move, and changed to a new hand (13 degrees). It stored the normal hand as library entry 1 and used it at the start of the later episodes.
+
 ## Sensor and library
 
 - E0-A: θ (95th percentile of the command error, normal moves) 0.373; gain 0.62; the hand angle changes by 87.6 degrees with the turned controller; axis ratio of the full map 1.94 (accepted as a known limit, one scalar gain).
@@ -38,14 +52,14 @@ Frozen and LoH alternate inside the block, on the same goal and the same scene.
 
 ## Limits (state these in the paper)
 
-- E2 is at 10 of 90 episodes, all with the turned controller. The normal blocks (no harm, switch back) are not yet run.
+- E2 is at 20 of 90 episodes (1 turned block and 1 normal block).
 - One scene, one block, 5 fixed goals, one camera position. The goals repeat in each block.
-- θ and the gain come from E0-A at position A; E2 runs at A2. The θ check in the first normal E2 episodes is still to do.
+- θ and the gain come from E0-A at position A; E2 runs at A2. θ check in block 1: 19 of 20 readings below θ (95%): pass.
 - E1 has 1 aborted attempt (joint-limit reflex), run again by the rule. The attempt stays in the record.
 
 ## Still to do
 
 | Step | Status |
 |---|---|
-| E2, blocks 1 to 8 | 80 episodes, about 16 h |
+| E2, blocks 2 to 8 | 70 episodes, about 14 h |
 | E3, pick and place, frozen against LoH | Design to be written in TEST_DESIGN.md before any run |
