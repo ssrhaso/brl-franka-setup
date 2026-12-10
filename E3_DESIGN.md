@@ -47,6 +47,8 @@ The planner is the E2 planner: CEM, 800 samples, 10 iterations, horizon 1, each 
 | S3 place | G3 | The gripper opens above the yellow block | 4 moves |
 
 - A stage that runs out of moves ends the episode as a failure at that stage.
+- **The paper's method (V-JEPA 2, Appendix B.2; read on 10 Dec from a summary of the HTML, verify in the PDF):** three images (the object grasped, the object near the goal, the object placed) and a **fixed schedule**: sub-goal 1 for 4 time-steps, sub-goal 2 for 10, the final goal for 4 (18 moves). No switch on a condition. The paper does not say how the gripper is commanded (the official code samples it in CEM: MODELS.md). Real-arm results (Table 3, from the summary): pick and place, cup 80/80%, box 80/50% (10 trials each, two labs); grasp, box 30/20%.
+- **Choice for the user:** (a) the paper's fixed schedule 4/10/4. It is closer to the paper and uses no pose information, but 4 moves of at most 5 cm may be too few to reach the green block from home (E2 goals needed 2–6 moves). Then the start pose must be nearer the green block (at most about 15 cm). (b) The stage switch on a condition of the table above. It is more robust, but it uses the taught sub-goal poses (the same for both arms, as the success distance of E2). Proposal: (a), with the start pose about 10 cm above and beside the green block.
 - **Gripper:** if the planned gripper change is above +0.5, close; below −0.5, open; else keep. The gripper state in the model state is the Robotiq position (0 open to 1 closed).
 - **Safety:** force guard on every move down (as `guarded_move`, 3.5 N, as in `pick_place.py`). Lower z floor: the fingertips may reach the table. The same safety box in x and y as E2.
 - **LoH:** the E2 library is loaded at the start of E3 (the same arm and the same controller). The sensor does not read a move in which the gripper changes (E0 has no such moves). These moves are logged as "not read".
@@ -91,4 +93,4 @@ Time: about 20–40 min for each episode (12–24 moves of 78–105 s). E3 is ab
 2. Mode rule A or B (section 6).
 3. 90 degrees again (recommended: the E2 hand can be recalled), or a new angle (a new hand, no recall).
 4. Check the block sizes: the Robotiq 2F opens to 85 mm.
-5. Check the stage-switch method of the paper (Figure 10) against section 5, before the design is fixed.
+5. Fixed schedule 4/10/4 as the paper (proposal), or a switch on a condition (section 5). Verify Appendix B.2 and Table 3 in the PDF first.
