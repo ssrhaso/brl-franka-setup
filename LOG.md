@@ -448,3 +448,41 @@ E2: 30 of 90 episodes. **Next step:** block 3 (turned).
 - Block 3 not started (the user had to leave). E2 stays at 30 of 90.
 - New: `PROGRESS.md` (report for the demo), `figures/` (overview, distance curves, end frames, film strip) and `analysis/fig_*.py` (make the figures from the run data), `E3_DESIGN.md` (draft), `robot/wrist_record.py` (tested: 640x480, about 15 fps; 1 min recorded in `~/wrist/2026-12-10`).
 - The arm is at home. **Next step:** [NEXT_SESSION.md](NEXT_SESSION.md), blocks 3-5.
+
+## 11 Dec 2026: E2 block 3 (turned), episodes 30-38; rule change for joint-limit stops
+
+Start: robot off at first (no lights), then started from the control box. Arm 1.4 cm from home, `move_to_q` home.
+Scene: new tools `robot/scene_check.py` (camera shift and block position against `~/goals/A2/img/home.png`) and
+`robot/scene_live.py` (live overlay window to align the camera). Camera after alignment: 0.0 / -2.9 px, rotation
+-0.73 deg. Blue block: -8 px in y in the image, but the table near it moved the same amount (camera pitch); judged in
+place on the hole grid. ZED uses auto exposure, so brightness is not a check. Wrist recorder ran in the background.
+
+Block 3 results (episodes 30-37):
+
+| Goal | Frozen | LoH |
+|---|---|---|
+| 0 | fail (12) | success (3) |
+| 1 | fail (12) | success (2) |
+| 2 | fail (12) | success (4) |
+| 3 | fail (12) | success (4) |
+| 4 | fail: joint-limit reflex, see below | not yet run |
+
+Block 3 test (two turned blocks in a row): LoH kept library entry 0 (117-119 deg, gain 1.28-1.32) from the first
+move of every episode. No wrong first move, no switch.
+
+Episode 38 (frozen, turned, goal 4) was stopped twice by the robot's reflex
+(`cartesian_motion_generator_joint_position_limits_violation`): attempt 39 at 13:17 after 2 moves, attempt 40 at
+13:38 after 3 moves. The planner pulls the hand back towards the base on this goal and the elbow reaches its limit.
+The same happened in E1 (episode 19, turned, goal 4). The other two frozen turned goal-4 episodes of E2 (8, 28) ended
+as normal fails at 12 moves. LoH has never hit a joint limit.
+
+Rule change (agreed with the user, 11 Dec): a joint-limit reflex caused by the planner's own moves is a task fail of
+that arm, for both arms, and is not run again. Reason: the planner drove the arm out of its reachable space; this is
+not an equipment fault. Rerunning could loop, and NEXT_SESSION.md says to stop after two aborts in a row.
+- `robot/e2_episode.py`: such a stop is now saved as `outcome: fail` with the reason; the run still stops, because
+  the reflex must be cleared in Desk.
+- Episode 38 was recorded by hand as a fail (attempt 40, 3 moves, 17.4 cm from the goal, from the pose read after
+  the stop). The two aborted rows stay in `episodes.jsonl`.
+- Report this in the paper. E1 episode 19 was rerun under the old rule (fail at 12 moves); the result is the same.
+
+Next: clear the reflex in Desk, then `e2_episode.py ... --episodes 11` (episode 39, then block 4, normal).

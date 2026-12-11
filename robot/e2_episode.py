@@ -14,6 +14,8 @@ controller if the block is turned), never the mapped action.
 
 The LoH library lives through all episodes: it is saved to <out>/library.pkl after each LoH episode and loaded at
 the start of each run. An aborted episode (stop, cable, error) does not reach the library and is run again.
+Exception (11 Dec 2026, LOG.md): a joint-limit reflex caused by the planner's own moves is recorded as a fail of
+that arm (both arms) and is not run again.
 
 Calibration (theta, theta_sq, gain, s2) from the E0-A analysis: --calib calib/e0a.json. A real run refuses to start
 without it.
@@ -258,6 +260,28 @@ def main(argv=None):
                         dist = float(np.linalg.norm(p - g))
                         break
             except (RuntimeError, KeyboardInterrupt) as e:
+                if isinstance(e, RuntimeError) and "joint_position_limits_violation" in str(e):
+                    # Rule of 11 Dec 2026 (LOG.md): the planner drove the arm into a joint limit and the robot
+                    # stopped it (reflex). This is a task fail of that arm, not an equipment fault: record it as
+                    # a fail, for both arms, and do not run it again. The run still stops: the reflex must be
+                    # cleared in Desk.
+                    try:
+                        p_end = brl.position(arm_hw.pose())
+                        dist_end = float(np.linalg.norm(p_end - g))
+                    except Exception:
+                        dist_end = dist
+                    if arm == "loh":
+                        ep["loh_end"] = agent.end_episode()
+                        agent.save(lib_path)
+                    ep.update(outcome="fail", reason=f"joint-limit reflex (counted as fail): {e}", success=False,
+                              moves=n_moves, final_dist_m=dist_end,
+                              first_cmd_angle_err_deg=None if first_move is None else first_move["cmd_angle_err_deg"],
+                              first_sent_angle_err_deg=None if first_move is None else first_move["sent_angle_err_deg"],
+                              ended=time.time())
+                    brl.append_jsonl(out / "episodes.jsonl", ep)
+                    brl.log(f"episode {i}: {arm} {ctrl}: FAIL (joint-limit reflex) after {n_moves} moves, "
+                            f"{100 * dist_end:.1f} cm from the goal")
+                    raise
                 ep.update(outcome="aborted", reason=reason or f"{type(e).__name__}: {e}", moves=n_moves,
                           ended=time.time())
                 brl.append_jsonl(out / "episodes.jsonl", ep)
