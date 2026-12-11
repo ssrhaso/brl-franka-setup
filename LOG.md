@@ -486,3 +486,18 @@ not an equipment fault. Rerunning could loop, and NEXT_SESSION.md says to stop a
 - Report this in the paper. E1 episode 19 was rerun under the old rule (fail at 12 moves); the result is the same.
 
 Next: clear the reflex in Desk, then `e2_episode.py ... --episodes 11` (episode 39, then block 4, normal).
+
+## 11 Dec 2026 (afternoon): E2 block 3 complete and block 4 (normal)
+
+Run with `--episodes 11` (episode 39, then block 4) from 14:41 to 15:51, after the reflex was cleared in Desk.
+
+- Block 3 final: frozen 0/5 (goal 4 counted as fail by the joint-limit rule), LoH 5/5 (episode 39: success in 2
+  moves, stored turned hand from the first move).
+- Block 4 (normal): frozen 5/5 (5, 3, 5, 6, 3 moves), LoH 5/5 (5, 2, 5, 6, 3 moves). LoH started with the turned
+  hand, read one move in episode 41 and changed to a normal hand (13 deg); later episodes started with library
+  entry 1 (normal). Switch back works after two turned blocks.
+- E2 so far (50 of 90): turned frozen 0/15, LoH 15/15 (Fisher one-sided p = 6e-9); normal frozen 10/10, LoH 10/10.
+- RESULTS.md (tables 5 and 6), STATUS.md, NEXT_SESSION.md (blocks 5-8, `--episodes 20` twice) and the figures updated.
+- Arm at home (0.4266, -0.0156, 0.2482), MODE 1. Wrist recorder stopped.
+
+Next: blocks 5 to 8 (40 episodes, about 6.5 h). Then P1-real and P2-real, then E3.
