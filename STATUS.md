@@ -62,13 +62,15 @@ These demos test the arm, the gripper and the force guard. They do not test the 
 | E2 block 0 (turned) | Frozen 0/5, LoH 5/5. LoH reused the stored hand from episode 3 |
 | E2 block 1 (normal, 10 Dec) | Frozen 5/5, LoH 5/5. LoH changed back to a normal hand after one move. θ check pass (95%) |
 | E2 block 2 (turned, 10 Dec) | Frozen 0/5, LoH 5/5. LoH recalled the stored turned hand after 2 moves |
+| E2 block 3 (turned, 11 Dec) | Frozen 0/5, LoH 5/5. LoH kept the stored turned hand from the first move. Frozen goal 4: joint-limit reflex, counted as fail (new rule) |
+| E2 block 4 (normal, 11 Dec) | Frozen 5/5, LoH 5/5. LoH changed back to the normal hand after one move |
 
 The tables for the paper are in [RESULTS.md](RESULTS.md).
 
 ## 2. What is not yet shown
 
 1. The same over all 9 blocks (block 1 shows no harm and a switch back once).
-2. The full E2 (90 episodes, 30 done).
+2. The full E2 (90 episodes, 50 done).
 3. E3, pick and place.
 
 ## 3. Proposal
